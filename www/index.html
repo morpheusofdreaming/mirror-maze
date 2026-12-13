@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#06080c">
 <meta name="format-detection" content="telephone=no">
-<title>Mirror Maze</title>
+<title>Mirror Maze · Obstacle Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
@@ -163,6 +163,7 @@
   #hud button { padding: 7px 11px; }
   #hud button#undoBtn { font-size: 16px; line-height: 1; padding: 6px 11px; }
   #hud button#undoBtn:disabled { opacity: 0.35; }
+  #hud button#tutBtn { font-weight: 800; font-size: 15px; line-height: 1; padding: 6px 12px; }
   #levelLabel { padding: 6px 12px !important; }
   #hud button#hintBtn { color: #ffd76a; border-color: rgba(255,207,61,0.45); }
   #hud button#hintBtn:active { background: rgba(255,207,61,0.18); }
@@ -374,7 +375,7 @@
         <button class="ctrlOpt bigbtn ghost" data-scheme="tap" style="font-size:14px;padding:12px 20px;">Tap Zones</button>
         <button class="ctrlOpt bigbtn ghost" data-scheme="dpad" style="font-size:14px;padding:12px 20px;">D-Pad</button>
       </div>
-      <button class="bigbtn ghost" id="howBtn" style="font-size:14px;padding:12px 20px;margin-bottom:12px;">How to play</button><br>
+      <button class="bigbtn ghost" id="howBtn" style="font-size:14px;padding:12px 20px;margin-bottom:12px;">Show tutorial again</button><br>
       <button class="bigbtn ghost" id="resetBtn" style="font-size:14px;padding:12px 20px;margin-bottom:12px;">Reset progress</button><br>
       <button class="bigbtn" id="settingsCloseBtn" style="font-size:14px;">Done</button>
     </div>
@@ -412,6 +413,7 @@
       <div id="levelLabel"></div>
       <button id="hintBtn">Hint</button>
       <button id="undoBtn" title="Undo last move" aria-label="Undo last move" disabled>↶</button>
+      <button id="tutBtn" title="Show tutorial again" aria-label="Show tutorial again">?</button>
       <div id="moveLabel">0 moves</div>
     </div>
     <div id="legend">
@@ -554,7 +556,7 @@ function sndMoveFx(greenMoved, blueMoved) {
   if (!playSfx(k)) sndMove();   // fallback beep until the WAVs are decoded
 }
 
-function sndBlocked() { beep(140, 0.08, 'square', 0.04); }
+function sndBlocked() { beep(105, 0.07, 'sine', 0.09); beep(62, 0.12, 'triangle', 0.06); }
 function sndWin() { beep(560, 0.12, 'sine', 0.09); setTimeout(()=>beep(840,0.18,'sine',0.09), 90); setTimeout(()=>beep(1120,0.2,'sine',0.07), 170); }
 function sndDeath() { beep(110, 0.3, 'sawtooth', 0.07); }
 function sndTeleport() {
@@ -586,10 +588,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ac
           t/u teleporter pair  g green start  b blue start  G green goal  B blue goal
 */
 const LEVELS_DATA = [
-{ name:"1-1", par:3, hint:"Green and blue move in opposite directions.", rows:[
+{ name:"1-1", par:3, hint:"", rows:[
   "#..b.","##.G.","#....","...B#",".##g.",
 ]},
-{ name:"1-2", par:4, hint:"Get each ball onto its own ring.", rows:[
+{ name:"1-2", par:4, hint:"", rows:[
   ".##..",".#.G.","..b..",".g.##","B..##",
 ]},
 { name:"1-3", par:4, rows:[
@@ -604,7 +606,7 @@ const LEVELS_DATA = [
 { name:"1-6", par:6, rows:[
   "#..#.#","#.#...","#....G","g....b","B...#.","#.#.#.",
 ]},
-{ name:"1-7", par:7, hint:"Watch the arrow. Time your move.", rows:[
+{ name:"1-7", par:7, hint:"", rows:[
   "g..#.#","h...##","B....G","#.....",".###.b","..#.#.",
 ]},
 { name:"1-8", par:8, rows:[
@@ -631,6 +633,42 @@ const LEVELS_DATA = [
 { name:"1-15", par:11, rows:[
   ".#...Bg","..#v...","......#","#..#h..","v......","...#.##","bG.#..#",
 ]},
+{ name:"L-1", par:7, hint:"", rows:[
+  "......",".#....","..B...",".g.#b.","...G..","...#..",
+], lab:{ spikes:[[4,2,1],[4,4,0],[1,2,0]] }},
+{ name:"L-2", par:8, hint:"", rows:[
+  "...#b#",".B....","......","....G.",".g..#.",".#....",
+], lab:{ loops:[[0,1,4,3]] }},
+{ name:"L-3", par:5, hint:"", rows:[
+  "#.#...","...bB.","......","...Gg.","....#.","#.....",
+], lab:{ echoes:[[2,3,"m"]] }},
+{ name:"L-4", par:6, hint:"", rows:[
+  "#..#..","..#...",".b....","B.#..#","....#G","....g.",
+], lab:{ lasers:[[0,0,"d",3,2]] }},
+{ name:"L-5", par:7, hint:"", rows:[
+  "g#.B...","...#...",".......","..G..b.","..#....",".....##",".......",
+], lab:{ sweeps:[[2,4,2,0]] }},
+{ name:"L-6", par:6, hint:"", rows:[
+  ".....#","....#.","......","g.G..#","..#..#","..B.b.",
+], lab:{ chasers:[[3,5,3]] }},
+{ name:"L-7", par:7, hint:"", rows:[
+  "#.....",".....#","......",".#...#","..b..B","G..g..",
+], lab:{ blasts:[[5,3,1,3,1]] }},
+{ name:"L-8", par:8, hint:"", rows:[
+  "...#..","......","...g.B","....#.","...G.b","..#...",
+], lab:{ lasers:[[3,0,"d",4,2]], blocks:[[4,4]] }},
+{ name:"L-9", par:5, hint:"", rows:[
+  "#.#...","......","#..Bg.",".#....","..#...",".#.bG.",
+], lab:{ gates:[[3,4,"b"],[5,4,"b"]] }},
+{ name:"L-10", par:8, hint:"", rows:[
+  "...#..","...#..","...g.G","#B#b..","......","......",
+], lab:{ bombs:[[4,3,1]] }},
+{ name:"L-11", par:4, hint:"", rows:[
+  "..##..","#....B",".....g","...b..","...G..",".#....",
+], lab:{ lasers:[[0,1,"r",3,2]], trails:[[4,2]] }},
+{ name:"L-12", par:6, hint:"", rows:[
+  "......",".#..#.","....B.","#b....",".....g","..G#..",
+], lab:{ turns:[[4,1,1,3]] }},
 ];
 
 // World 1 (15 levels): plain corridors 1-1..1-6, then saw blades from 1-7. Every level can be won by moving both balls
@@ -641,6 +679,524 @@ const LEVELS_DATA_4 = [];
 
 /* ---------- Level parsing ---------- */
 const ONEWAY_DIRS = { '>': {x:1,y:0}, '<': {x:-1,y:0}, '^': {x:0,y:-1}, 'V': {x:0,y:1} };
+
+/* ---------- Obstacle Lab: spikes, loop blades, echo blades, lasers, sweepers, chasers ---------- */
+const LAB_DIRS = { r:[1,0], l:[-1,0], u:[0,-1], d:[0,1] };
+const SW_DIRS = [[0,-1],[1,0],[0,1],[-1,0]];
+const labOpenIn = (m, x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && !m.walls.has(x + ',' + y);
+function buildLab(L, w, h, walls) {
+  L = L || {};
+  const m = { w, h, walls };
+  const lab = {
+    spikes: (L.spikes || []).map(([x, y, ph]) => ({ x, y, ph: ph || 0 })),
+    loops: [], lasers: [],
+    echoes: (L.echoes || []).map(([x, y, md]) => ({ x, y, m: md })),
+    sweeps: (L.sweeps || []).map(([x, y, len, ph]) => ({ x, y, len, ph: ph || 0 })),
+    chasers: (L.chasers || []).map(([x, y, ev]) => ({ x, y, ev: ev || 2 })),
+    blocks: (L.blocks || []).map(([x, y]) => ({ x, y })),
+    gates: (L.gates || []).map(([x, y, c]) => ({ x, y, c })),
+    trails: (L.trails || []).map(([x, y]) => ({ x, y })),
+    turns: (L.turns || []).map(([x, y, len, ph]) => ({ x, y, len, ph: ph || 0 })),
+    bombs: (L.bombs || []).map(([x, y, r]) => {
+      const cells = [];
+      for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (labOpenIn(m, x + i, y + j)) cells.push({ x: x + i, y: y + j });
+      return { x, y, r, cells };
+    }),
+    blasts: (L.blasts || []).map(([x, y, r, per, ph]) => {
+      const cells = [];
+      for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if ((i || j) && labOpenIn(m, x + i, y + j)) cells.push({ x: x + i, y: y + j });
+      return { x, y, r, per: per || 3, ph: ph || 0, cells };
+    })
+  };
+  for (const [x, y, lw, lh] of (L.loops || [])) {
+    const c = [];
+    for (let i = 0; i < lw; i++) c.push({ x: x + i, y });
+    for (let j = 1; j < lh; j++) c.push({ x: x + lw - 1, y: y + j });
+    for (let i = lw - 2; i >= 0; i--) c.push({ x: x + i, y: y + lh - 1 });
+    for (let j = lh - 2; j >= 1; j--) c.push({ x, y: y + j });
+    lab.loops.push({ cells: c });
+  }
+  for (const [x, y, d, per, ph] of (L.lasers || [])) {
+    const [dx, dy] = LAB_DIRS[d];
+    lab.lasers.push({ x, y, dx, dy, per: per || 3, ph: ph || 0 });
+  }
+  lab.any = lab.spikes.length + lab.loops.length + lab.echoes.length + lab.lasers.length + lab.sweeps.length + lab.chasers.length + lab.blocks.length + lab.gates.length + lab.blasts.length + lab.trails.length + lab.bombs.length + lab.turns.length > 0;
+  return lab;
+}
+const labSpikeOn = (s, t) => (t + s.ph) % 2 === 0;
+const labLaserOn = (l, t) => (t + l.ph) % l.per === 0;
+const hasBlk = (bl, x, y) => bl.some(q => q.x === x && q.y === y);
+function labTurnCells(tn, idx) {
+  const d = SW_DIRS[idx], out = [];
+  for (let k = 1; k <= tn.len; k++) out.push({ x: tn.x + d[0] * k, y: tn.y + d[1] * k });
+  return out;
+}
+const trailCells = s => (s.tr || []).flatMap(t => t.cells).concat(cur.lab.turns.flatMap((tn, i) => labTurnCells(tn, s.ts[i])));
+const hasBlkS = (s, x, y) => !!(s && ((s.blocks && hasBlk(s.blocks, x, y)) || (s.tr && hasBlk(trailCells(s), x, y))));
+const labFree = (x, y, bl) => labOpenIn(cur, x, y) && !hasBlk(bl, x, y);
+function labLaserCells(l, bl) {
+  const cells = [];
+  let cx = l.x + l.dx, cy = l.y + l.dy;
+  while (labFree(cx, cy, bl)) { cells.push({ x: cx, y: cy }); cx += l.dx; cy += l.dy; }
+  return cells;
+}
+function labBallStep(who, x, y, dx, dy, bl, other, tw) {
+  if (hasBlk(tw, x, y)) return { ok: false };
+  if (cur.lab.gates.some(q => q.x === x && q.y === y && q.c === who)) return { ok: false };
+  const i = bl.findIndex(q => q.x === x && q.y === y);
+  if (i < 0) return { ok: true, bl };
+  const nx = x + dx, ny = y + dy;
+  if (!labOpenIn(cur, nx, ny) || hasBlk(bl, nx, ny) || hasBlk(tw, nx, ny) || (nx === other.x && ny === other.y) || cur.doors.has(nx + ',' + ny) || cur.lab.gates.some(q => q.x === nx && q.y === ny)) return { ok: false };
+  const nb = bl.map(q => ({ x: q.x, y: q.y }));
+  nb[i] = { x: nx, y: ny };
+  return { ok: true, bl: nb };
+}
+function xPlan(gOk0, bOk0, g, b, dx, dy, bd, s) {
+  const bl = s.blocks, tw = trailCells(s);
+  let gr = { ok: false };
+  if (gOk0) gr = labBallStep('g', g.x + dx, g.y + dy, dx, dy, bl, b, tw);
+  const bl1 = gr.ok ? gr.bl : bl, gNew = gr.ok ? { x: g.x + dx, y: g.y + dy } : g;
+  const br = bOk0 ? labBallStep('b', b.x + bd.x, b.y + bd.y, bd.x, bd.y, bl1, gNew, tw) : { ok: false };
+  return { gOk: gr.ok, bOk: br.ok, bl: br.ok ? br.bl : bl1 };
+}
+// arm length is fixed by the level (1 or 2 tiles); levels are laid out so every direction is open floor
+function labSweepCells(s, t, bl) {
+  const d = SW_DIRS[(((t + s.ph) % 4) + 4) % 4], out = [];
+  for (let k = 1; k <= s.len; k++) out.push({ x: s.x + d[0] * k, y: s.y + d[1] * k });
+  return out;
+}
+function labSweepZone(s, t, bl) {
+  const out = labSweepCells(s, t - 1, bl).concat(labSweepCells(s, t, bl));
+  const d0 = SW_DIRS[(((t - 1 + s.ph) % 4) + 4) % 4], d1 = SW_DIRS[(((t + s.ph) % 4) + 4) % 4];
+  for (let j = -s.len; j <= s.len; j++) for (let i = -s.len; i <= s.len; i++) {
+    if (!i || !j || Math.hypot(i, j) > s.len + 0.5) continue;
+    if (d0[0] * j - d0[1] * i >= 0 && i * d1[1] - j * d1[0] >= 0) {
+      out.push({ x: s.x + i, y: s.y + j });
+    }
+  }
+  return out;
+}
+function xInit() {
+  return { tick: 0, loops: cur.lab.loops.map(() => 0), echoes: cur.lab.echoes.map(e => ({ x: e.x, y: e.y })), chasers: cur.lab.chasers.map(c => ({ x: c.x, y: c.y })), blocks: cur.lab.blocks.map(c => ({ x: c.x, y: c.y })), tr: cur.lab.trails.map(() => ({ w: null, n: 0, cells: [] })), bombs: cur.lab.bombs.map(() => ({ s: 0, c: 0 })), ts: cur.lab.turns.map(t => t.ph % 4) };
+}
+function xClone(s) {
+  return s && { tick: s.tick, loops: s.loops.slice(), echoes: s.echoes.map(e => ({ x: e.x, y: e.y })), chasers: s.chasers.map(e => ({ x: e.x, y: e.y })), blocks: s.blocks.map(e => ({ x: e.x, y: e.y })), tr: s.tr.map(t => ({ w: t.w, n: t.n, cells: t.cells.map(c => ({ x: c.x, y: c.y })) })), bombs: s.bombs.map(b => ({ s: b.s, c: b.c })), ts: s.ts.slice() };
+}
+function xKey(s) {
+  return '|' + (s.tick % 12) + ':' + s.loops.join('.') + ':' + s.echoes.map(e => e.x + '.' + e.y).join(',') + ':' + s.chasers.map(e => e.x + '.' + e.y).join(',') + ':' + s.blocks.map(e => e.x + '.' + e.y).join(',') + ':' + s.tr.map(t => (t.w || '-') + t.n + t.cells.map(c => c.x + '.' + c.y).join('/')).join(',') + ':' + s.bombs.map(b => b.s + '' + b.c).join(',') + ':' + s.ts.join('');
+}
+// one tick of every lab obstacle, after the balls moved. oG/oB = old ball cells, g/b = new ones, dx/dy = green's input.
+function xStep(s, oG, oB, g, b, dx, dy) {
+  const L = cur.lab, n = xClone(s), t = s.tick + 1, bl = n.blocks.concat(trailCells(s));
+  n.tick = t;
+  let dead = false;
+  const eq = (p, q) => p.x === q.x && p.y === q.y;
+  const hit = (o, p) => eq(p, g) || eq(p, b) || (eq(o, g) && eq(p, oG)) || (eq(o, b) && eq(p, oB));
+  L.loops.forEach((lp, i) => {
+    const o = lp.cells[s.loops[i]];
+    n.loops[i] = (s.loops[i] + 1) % lp.cells.length;
+    if (hit(o, lp.cells[n.loops[i]])) dead = true;
+  });
+  L.echoes.forEach((e, i) => {
+    const o = s.echoes[i], v = e.m === 'm' ? [-dx, -dy] : [dx, dy];
+    const p = labFree(o.x + v[0], o.y + v[1], bl) ? { x: o.x + v[0], y: o.y + v[1] } : { x: o.x, y: o.y };
+    n.echoes[i] = p;
+    if (hit(o, p)) dead = true;
+  });
+  L.chasers.forEach((c, i) => {
+    const o = s.chasers[i];
+    let p = { x: o.x, y: o.y };
+    if (t % c.ev === 0) {
+      const d1 = Math.abs(g.x - o.x) + Math.abs(g.y - o.y), d2 = Math.abs(b.x - o.x) + Math.abs(b.y - o.y);
+      const T = d2 < d1 ? b : g, ax = T.x - o.x, ay = T.y - o.y;
+      const opts = (Math.abs(ax) >= Math.abs(ay) ? [[Math.sign(ax), 0], [0, Math.sign(ay)]] : [[0, Math.sign(ay)], [Math.sign(ax), 0]]).filter(v => v[0] || v[1]);
+      for (const v of opts) if (labFree(o.x + v[0], o.y + v[1], bl)) { p = { x: o.x + v[0], y: o.y + v[1] }; break; }
+    }
+    n.chasers[i] = p;
+    if (hit(o, p)) dead = true;
+  });
+  const has = (arr, p) => arr.some(q => eq(q, p));
+  n.tr.forEach((tt, i) => {
+    if (tt.w) {
+      tt.n++;
+      if (tt.n <= 3) tt.cells.push(tt.w === 'g' ? { x: oG.x, y: oG.y } : { x: oB.x, y: oB.y });
+      if (tt.n >= 6) { tt.w = null; tt.n = 0; tt.cells = []; }
+    }
+    if (!tt.w) { const tl = L.trails[i]; if (eq(tl, g)) { tt.w = 'g'; tt.n = 0; } else if (eq(tl, b)) { tt.w = 'b'; tt.n = 0; } }
+  });
+  n.bombs.forEach((bm, i) => {
+    const B = L.bombs[i];
+    if (bm.s === 1) { bm.c--; if (bm.c <= 0) { if (has(B.cells, g) || has(B.cells, b)) dead = true; bm.s = 2; } }
+    if (bm.s === 0 && (has(B.cells, g) || has(B.cells, b))) { bm.s = 1; bm.c = 3; }
+  });
+  n.ts.forEach((idx, i) => {
+    const nx = (idx + 1) % 4, land = labTurnCells(L.turns[i], nx);
+    if (!land.some(q => eq(q, g) || eq(q, b) || hasBlk(n.blocks, q.x, q.y))) n.ts[i] = nx;
+  });
+  const blF = n.blocks.concat(trailCells(n));
+  for (const sp of L.spikes) if (labSpikeOn(sp, t) && (eq(sp, g) || eq(sp, b))) dead = true;
+  for (const l of L.lasers) if (labLaserOn(l, t)) { const lc = labLaserCells(l, blF); if (has(lc, g) || has(lc, b)) dead = true; }
+  for (const bs of L.blasts) if (labLaserOn(bs, t) && (has(bs.cells, g) || has(bs.cells, b))) dead = true;
+  for (const sw of L.sweeps) { const z = labSweepZone(sw, t, blF); if (has(z, g) || has(z, b)) dead = true; }
+  return { xs: n, dead };
+}
+/* ---------- Obstacle Lab art (shared by the board and the tutorial scenes) ---------- */
+function tuSawC(c, x, y, rot, body, glow) {
+  const r = 12;
+  const hg = c.createRadialGradient(x, y, 0, x, y, r * 2.4);
+  hg.addColorStop(0, tuA(glow, 0.3)); hg.addColorStop(1, tuA(glow, 0));
+  c.fillStyle = hg; c.beginPath(); c.arc(x, y, r * 2.4, 0, 7); c.fill();
+  c.save(); c.translate(x, y); c.rotate(rot);
+  c.fillStyle = body; c.beginPath();
+  for (let t = 0; t < 8; t++) {
+    const a0 = t / 8 * 6.2832, a1 = a0 + 6.2832 / 16, a2 = a0 + 6.2832 / 8;
+    c.lineTo(Math.cos(a0) * r * 0.66, Math.sin(a0) * r * 0.66); c.lineTo(Math.cos(a1) * r * 1.1, Math.sin(a1) * r * 1.1); c.lineTo(Math.cos(a2) * r * 0.66, Math.sin(a2) * r * 0.66);
+  }
+  c.closePath(); c.fill();
+  c.fillStyle = '#c8cedb'; c.beginPath(); c.arc(0, 0, r * 0.64, 0, 7); c.fill();
+  c.fillStyle = '#171a23'; c.beginPath(); c.arc(0, 0, r * 0.2, 0, 7); c.fill();
+  c.restore();
+}
+const pcPlate = (c, edge) => {
+  const g = c.createLinearGradient(0, -15, 0, 15); g.addColorStop(0, '#2a2433'); g.addColorStop(1, '#17131e');
+  c.fillStyle = g; tuRR(c, -15, -15, 30, 30, 5); c.fill();
+  c.strokeStyle = tuA(edge, 0.45); c.lineWidth = 1.5; tuRR(c, -14.2, -14.2, 28.4, 28.4, 5); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.18)';
+  for (const [x, y] of [[-11, -11], [11, -11], [-11, 11], [11, 11]]) { c.beginPath(); c.arc(x, y, 1.3, 0, 7); c.fill(); }
+};
+function pcSpike(c, on, soon, t) {
+  c.save(); pcPlate(c, TC.red);
+  const P = [[-7, -7], [7, -7], [-7, 7], [7, 7]];
+  if (on) {
+    const hg = c.createRadialGradient(0, 0, 2, 0, 0, 22); hg.addColorStop(0, tuA(TC.red, 0.5)); hg.addColorStop(1, tuA(TC.red, 0));
+    c.fillStyle = hg; c.fillRect(-22, -22, 44, 44);
+    for (const [sx, sy] of P) {
+      const g = c.createLinearGradient(sx, sy - 7, sx, sy + 6); g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#ffb1bd'); g.addColorStop(1, '#ff3d5a');
+      c.fillStyle = g; c.beginPath(); c.moveTo(sx - 5, sy + 6); c.lineTo(sx, sy - 8); c.lineTo(sx + 5, sy + 6); c.closePath(); c.fill();
+    }
+  } else {
+    for (const [sx, sy] of P) {
+      c.fillStyle = '#0b0910'; tuRR(c, sx - 4.5, sy - 1.8, 9, 3.6, 1.8); c.fill();
+      c.fillStyle = tuA(TC.red, 0.4); c.beginPath(); c.arc(sx, sy, 1.2, 0, 7); c.fill();
+    }
+    if (soon) {
+      const a = 0.55 + 0.4 * Math.sin(t * 10);
+      c.strokeStyle = tuA(TC.amber, a); c.lineWidth = 2.2; tuRR(c, -13, -13, 26, 26, 5); c.stroke();
+      c.fillStyle = tuA(TC.amber, a); c.beginPath(); c.moveTo(-5, 4); c.lineTo(0, -5); c.lineTo(5, 4); c.closePath(); c.fill();
+    }
+  }
+  c.restore();
+}
+function pcBeam(c, dx, dy, on, soon, t) {
+  const ex = dx * 17, ey = dy * 17;
+  c.save(); c.lineCap = 'round'; c.beginPath(); c.moveTo(-ex, -ey); c.lineTo(ex, ey);
+  if (on) {
+    const fl = 0.85 + 0.15 * Math.sin(t * 60);
+    c.strokeStyle = tuA(TC.red, 0.28 * fl); c.lineWidth = 17; c.stroke();
+    c.strokeStyle = tuA('#ff6a80', 0.9); c.lineWidth = 8; c.stroke();
+    c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.stroke();
+  } else if (soon) {
+    c.strokeStyle = tuA(TC.amber, 0.5 + 0.4 * Math.sin(t * 12)); c.lineWidth = 3; c.setLineDash([5, 5]); c.stroke();
+  } else { c.strokeStyle = tuA(TC.red, 0.2); c.lineWidth = 2; c.setLineDash([2, 6]); c.stroke(); }
+  c.restore();
+}
+function pcTurret(c, dx, dy, on, soon, t) {
+  c.save(); pcPlate(c, TC.red);
+  const g = c.createRadialGradient(-3, -3, 1, 0, 0, 12); g.addColorStop(0, '#59506a'); g.addColorStop(1, '#201b2a');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 10.5, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.18)'; c.lineWidth = 1.2; c.stroke();
+  c.save(); c.rotate(Math.atan2(dy, dx)); c.fillStyle = '#322b40'; tuRR(c, 2, -4, 13, 8, 2); c.fill(); c.restore();
+  const col = on ? '#ffffff' : soon ? TC.amber : '#9a3347', rr = on ? 7 : soon ? 5 + 1.5 * Math.sin(t * 12) : 4.5;
+  const lg = c.createRadialGradient(dx * 5, dy * 5, 0, dx * 5, dy * 5, rr + 5); lg.addColorStop(0, col); lg.addColorStop(0.4, tuA(on ? TC.red : col, 0.8)); lg.addColorStop(1, tuA(TC.red, 0));
+  c.fillStyle = lg; c.beginPath(); c.arc(dx * 5, dy * 5, rr + 5, 0, 7); c.fill();
+  c.restore();
+}
+function pcBlastTile(c, on, soon, t) {
+  c.save();
+  if (on) {
+    const g = c.createRadialGradient(0, 0, 2, 0, 0, 20); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#ffb04a'); g.addColorStop(1, tuA(TC.red, 0.75));
+    c.fillStyle = g; tuRR(c, -15, -15, 30, 30, 5); c.fill();
+  } else if (soon) {
+    c.fillStyle = tuA(TC.amber, 0.1 + 0.08 * Math.sin(t * 12)); tuRR(c, -15, -15, 30, 30, 5); c.fill();
+    c.strokeStyle = tuA(TC.amber, 0.85); c.lineWidth = 2.5; c.setLineDash([5, 4]); tuRR(c, -13.5, -13.5, 27, 27, 5); c.stroke();
+  } else {
+    c.fillStyle = tuA(TC.red, 0.09); tuRR(c, -15, -15, 30, 30, 5); c.fill();
+    c.strokeStyle = tuA(TC.red, 0.5); c.lineWidth = 1.6;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.beginPath(); c.moveTo(sx * 13, sy * 7); c.lineTo(sx * 13, sy * 13); c.lineTo(sx * 7, sy * 13); c.stroke(); }
+  }
+  c.restore();
+}
+function pcBlastDev(c, on, soon, t) {
+  const st = on ? 2 : soon ? 1 : 0, hot = on ? '#ffffff' : soon ? TC.amber : '#9a3347';
+  c.save(); pcPlate(c, TC.red);
+  if (st) { const gl = c.createRadialGradient(0, 0, 2, 0, 0, 20); gl.addColorStop(0, tuA(on ? '#ffd0c4' : TC.amber, 0.55)); gl.addColorStop(1, tuA(on ? TC.red : TC.amber, 0)); c.fillStyle = gl; c.fillRect(-20, -20, 40, 40); }
+  const g = c.createRadialGradient(-3, -3, 1, 0, 0, 13); g.addColorStop(0, '#6a6676'); g.addColorStop(1, '#1d1b25');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 12, 0, 7); c.fill();
+  c.strokeStyle = hot; c.lineWidth = 2.2; c.stroke();
+  c.strokeStyle = on ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.14)'; c.lineWidth = 1.4; c.beginPath(); c.arc(0, 0, 8.2, 0, 7); c.stroke();
+  c.fillStyle = '#8d8a9c';
+  for (const [x, y] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) { c.beginPath(); c.arc(x * 0.72, y * 0.72, 1.1, 0, 7); c.fill(); }
+  const bg = c.createRadialGradient(-1, -1, 0.5, 0, 0, 5);
+  bg.addColorStop(0, '#fff'); bg.addColorStop(0.5, on ? '#ff8a75' : soon ? TC.amber : '#c4455c'); bg.addColorStop(1, on ? '#e03a45' : soon ? '#a86a1a' : '#6e1a2a');
+  c.fillStyle = bg; c.beginPath(); c.arc(0, 0, on ? 5.4 : 4.6 + (soon ? 0.9 * Math.sin(t * 14) : 0), 0, 7); c.fill();
+  if (on) { c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.stroke(); }
+  c.restore();
+}
+function pcCrate(c) {
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,0.35)'; tuRR(c, -13, -11, 28, 28, 4); c.fill();
+  const g = c.createLinearGradient(0, -14, 0, 14); g.addColorStop(0, '#9b7447'); g.addColorStop(1, '#6a4a28');
+  c.fillStyle = g; tuRR(c, -14, -14, 28, 28, 3); c.fill();
+  c.strokeStyle = '#3b2814'; c.lineWidth = 1.2;
+  for (const y of [-5, 4]) { c.beginPath(); c.moveTo(-14, y); c.lineTo(14, y); c.stroke(); }
+  c.strokeStyle = '#4a321a'; c.lineWidth = 3; tuRR(c, -12.5, -12.5, 25, 25, 2); c.stroke();
+  c.strokeStyle = '#c9a06a'; c.lineWidth = 2; c.beginPath(); c.moveTo(-9, -9); c.lineTo(9, 9); c.moveTo(9, -9); c.lineTo(-9, 9); c.stroke();
+  c.fillStyle = '#e8d3a8';
+  for (const [x, y] of [[-11, -11], [11, -11], [-11, 11], [11, 11]]) { c.beginPath(); c.arc(x, y, 1.5, 0, 7); c.fill(); }
+  c.restore();
+}
+function pcGate(c, col, t) {
+  const C = col === 'g' ? TC.green : TC.blue;
+  c.save();
+  c.fillStyle = tuA(C, 0.13); tuRR(c, -15, -15, 30, 30, 5); c.fill();
+  c.fillStyle = '#272233';
+  for (const y of [-15, 9]) { tuRR(c, -15, y, 30, 6, 2); c.fill(); }
+  c.fillStyle = C;
+  for (const y of [-13, 11]) for (const x of [-9, 0, 9]) { c.beginPath(); c.arc(x, y + 1, 1.7, 0, 7); c.fill(); }
+  c.lineCap = 'round'; c.lineWidth = 2.6;
+  [-9, 0, 9].forEach((x, i) => { c.strokeStyle = tuA(C, 0.5 + 0.4 * Math.sin(t * 5 + i * 1.3)); c.beginPath(); c.moveTo(x, -9); c.lineTo(x, 9); c.stroke(); });
+  c.fillStyle = '#12101a'; c.beginPath(); c.arc(0, 0, 5.5, 0, 7); c.fill(); c.strokeStyle = C; c.lineWidth = 1.6; c.stroke();
+  c.fillStyle = C; c.beginPath(); c.arc(0, 0, 2.2, 0, 7); c.fill();
+  c.restore();
+}
+function pcBombTile(c, armed, t) {
+  c.save();
+  if (armed) { c.fillStyle = tuA(TC.red, 0.15 + 0.1 * Math.sin(t * 9)); tuRR(c, -15, -15, 30, 30, 5); c.fill(); }
+  c.strokeStyle = armed ? tuA(TC.amber, 0.9) : tuA(TC.red, 0.38); c.lineWidth = armed ? 2.2 : 1.6; c.setLineDash([4, 4]);
+  tuRR(c, -13.5, -13.5, 27, 27, 5); c.stroke();
+  c.restore();
+}
+function pcBomb(c, armed, count, t) {
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(0, 12.5, 11, 3, 0, 0, 7); c.fill();
+  [-8.5, 0, 8.5].forEach((x, i) => {
+    const g = c.createLinearGradient(x - 4, 0, x + 4, 0); g.addColorStop(0, '#a3162f'); g.addColorStop(0.45, '#ff5a72'); g.addColorStop(1, '#8f1128');
+    c.fillStyle = g; tuRR(c, x - 4, -11, 8, 23, 3); c.fill();
+    c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(x - 4, -6, 8, 2); c.fillRect(x - 4, 5, 8, 2);
+  });
+  c.fillStyle = '#d7d3c4'; tuRR(c, -13, -1.5, 26, 4, 1.5); c.fill();
+  c.fillStyle = '#0b0b10'; tuRR(c, -10, -9, 20, 11, 2.5); c.fill();
+  c.strokeStyle = armed ? '#ff8a9a' : '#6b6f80'; c.lineWidth = 1.6; tuRR(c, -10, -9, 20, 11, 2.5); c.stroke();
+  c.font = '800 10px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = armed ? '#ff4d66' : 'rgba(255,77,102,0.35)';
+  c.fillText(armed ? String(count) : '--', 0, -3.2);
+  const on = armed ? Math.sin(t * 28) > 0 : Math.sin(t * 5) > 0.6;
+  c.fillStyle = on ? '#ffe27a' : '#5c4a1f'; c.beginPath(); c.arc(9, -12.5, 2.2, 0, 7); c.fill();
+  c.strokeStyle = '#2b2b36'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(7, -9); c.lineTo(9, -12.5); c.stroke();
+  c.restore();
+}
+function pcTrailPad(c, lit, t) {
+  c.save(); pcPlate(c, '#d8c39a');
+  if (lit) { const hg = c.createRadialGradient(0, 0, 0, 0, 0, 18); hg.addColorStop(0, tuA('#e8d3a8', 0.5)); hg.addColorStop(1, tuA('#e8d3a8', 0)); c.fillStyle = hg; c.fillRect(-18, -18, 36, 36); }
+  [[0.5, 7.4, 0.95], [-6.2, 6, 0.65], [-11.6, 4.8, 0.4]].forEach(([x, s, a]) => {
+    c.fillStyle = tuA('#d8c39a', a); tuRR(c, x - s / 2, -s * 0.36, s, s * 0.72, 1.3); c.fill();
+    c.strokeStyle = tuA('#f4e6c4', a * 0.8); c.lineWidth = 1; c.stroke();
+  });
+  const g = c.createRadialGradient(6.5, -2, 0.5, 8.5, 0, 6.5); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#c9d2e6'); g.addColorStop(1, '#7d89a6');
+  c.fillStyle = g; c.beginPath(); c.arc(8.5, 0, 5.4, 0, 7); c.fill();
+  c.restore();
+}
+function pcTrailWall(c, n) {
+  c.save();
+  c.fillStyle = '#2b2418'; tuRR(c, -15, -15, 30, 30, 4); c.fill();
+  c.save(); tuRR(c, -15, -15, 30, 30, 4); c.clip();
+  const rows = [[-15, [[-15, 0], [0, 15]]], [-5, [[-15, -7.5], [-7.5, 7.5], [7.5, 15]]], [5, [[-15, 0], [0, 15]]]];
+  rows.forEach(([y, bs]) => bs.forEach(([a, b]) => {
+    const g = c.createLinearGradient(0, y, 0, y + 10); g.addColorStop(0, '#e2d0a8'); g.addColorStop(1, '#a68e62');
+    c.fillStyle = g; c.fillRect(a + 0.8, y + 0.8, b - a - 1.6, 8.4);
+    c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(a + 0.8, y + 0.8, b - a - 1.6, 1.6);
+  }));
+  c.restore();
+  c.strokeStyle = '#f1e2bf'; c.lineWidth = 2; tuRR(c, -14, -14, 28, 28, 4); c.stroke();
+  c.fillStyle = '#17130c'; c.beginPath(); c.arc(0, 0, 7.5, 0, 7); c.fill(); c.strokeStyle = '#f1e2bf'; c.lineWidth = 1.4; c.stroke();
+  c.fillStyle = '#fff7e6'; c.font = '800 11px Quicksand, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), 0, 0.5);
+  c.restore();
+}
+function pcEcho(c, mode, t) {
+  const col = mode === 'm' ? '#9fb2ee' : TC.green;
+  c.save();
+  const ph = (t * 0.9) % 1;
+  for (const k of [0, 0.5]) { const p = (ph + k) % 1; c.strokeStyle = tuA(col, 0.55 * (1 - p)); c.lineWidth = 2.2; c.beginPath(); c.arc(0, 0, 15 + p * 14, 0, 7); c.stroke(); }
+  const rg = c.createRadialGradient(0, 0, 8, 0, 0, 24); rg.addColorStop(0, tuA(TC.red, 0.4)); rg.addColorStop(1, tuA(TC.red, 0));
+  c.fillStyle = rg; c.beginPath(); c.arc(0, 0, 24, 0, 7); c.fill();
+  c.strokeStyle = tuA('#ff5a72', 0.6); c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 16.5, 0, 7); c.stroke();
+  c.save(); c.translate(5, 5); c.globalAlpha = 0.3; tuSawC(c, 0, 0, t * 3 + 1, col, col); c.restore();
+  tuSawC(c, 0, 0, t * 3, '#ff5a72', TC.red);
+  c.fillStyle = '#12101a'; c.beginPath(); c.arc(0, 0, 7.2, 0, 7); c.fill();
+  const g = c.createRadialGradient(-1.8, -1.8, 0.5, 0, 0, 6.2); g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, col); g.addColorStop(1, tuA(col, 0.7));
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 5.6, 0, 7); c.fill();
+  c.restore();
+}
+function pcChaser(c, px, py, go, t) {
+  c.save();
+  const hg = c.createRadialGradient(0, 0, 0, 0, 0, 28); hg.addColorStop(0, tuA(TC.red, 0.3)); hg.addColorStop(1, tuA(TC.red, 0));
+  c.fillStyle = hg; c.beginPath(); c.arc(0, 0, 28, 0, 7); c.fill();
+  c.save(); c.rotate(t * 0.8); c.fillStyle = '#ff5a72';
+  for (let k = 0; k < 10; k++) { c.save(); c.rotate(k * 0.6283); c.beginPath(); c.moveTo(-3.5, -9); c.lineTo(0, -15); c.lineTo(3.5, -9); c.closePath(); c.fill(); c.restore(); }
+  c.restore();
+  const g = c.createRadialGradient(-3, -3, 1, 0, 0, 11); g.addColorStop(0, '#ff9aa9'); g.addColorStop(1, '#a3162f');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 10.5, 0, 7); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, 0, 7, 5.6, 0, 0, 7); c.fill();
+  const l = Math.hypot(px, py) || 1, ox = px / l * 2.6, oy = py / l * 2;
+  c.fillStyle = '#12090d'; c.beginPath(); c.arc(ox, oy, 3, 0, 7); c.fill();
+  c.strokeStyle = '#4a0d1c'; c.lineWidth = 2; c.beginPath(); c.moveTo(-8, -6.5); c.lineTo(0, -3); c.lineTo(8, -6.5); c.stroke();
+  c.strokeStyle = go ? '#ffd37a' : tuA(TC.amber, 0.4); c.lineWidth = go ? 3.2 : 1.8; c.beginPath(); c.arc(0, 0, 18, 0, 7); c.stroke();
+  c.restore();
+}
+function pcBlade(c, len, w, t) {
+  const hw = w * 0.2, fl = 0.88 + 0.12 * Math.sin(t * 55);
+  c.save();
+  const gl = c.createLinearGradient(-hw * 3.2, 0, hw * 3.2, 0);
+  gl.addColorStop(0, tuA(TC.red, 0)); gl.addColorStop(0.5, tuA(TC.red, 0.34 * fl)); gl.addColorStop(1, tuA(TC.red, 0));
+  c.fillStyle = gl; c.fillRect(-hw * 3.2, -len - 10, hw * 6.4, len + 10);
+  const layer = (wd, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(-wd, 0); c.lineTo(-wd * 0.78, -len * 0.88); c.lineTo(0, -len - 5); c.lineTo(wd * 0.78, -len * 0.88); c.lineTo(wd, 0); c.closePath(); c.fill(); };
+  layer(hw * 1.12, tuA('#e01838', 0.9)); layer(hw * 0.78, '#ff5a72'); layer(hw * 0.46, '#ffc4cd'); layer(hw * 0.2, '#ffffff');
+  c.save(); c.beginPath(); c.rect(-hw, -len - 6, hw * 2, len + 6); c.clip();
+  for (let k = 0; k < 3; k++) {
+    const y = -((t * 70 + k * len / 3) % len), a = Math.sin(((-y) / len) * Math.PI) * 0.7;
+    const g = c.createLinearGradient(0, y - 9, 0, y + 9); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,' + a + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(-hw * 0.9, y - 9, hw * 1.8, 18);
+  }
+  c.restore();
+  const tg = c.createRadialGradient(0, -len - 3, 0, 0, -len - 3, hw * 2.6); tg.addColorStop(0, 'rgba(255,255,255,0.95)'); tg.addColorStop(0.4, tuA('#ff6a80', 0.6)); tg.addColorStop(1, tuA(TC.red, 0));
+  c.fillStyle = tg; c.beginPath(); c.arc(0, -len - 3, hw * 2.6, 0, 7); c.fill();
+  c.restore();
+}
+function pcSweepHub(c, t) {
+  c.save();
+  const g = c.createRadialGradient(-3, -3, 1, 0, 0, 14); g.addColorStop(0, '#5b5266'); g.addColorStop(1, '#15101c');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 11.5, 0, 7); c.fill();
+  c.strokeStyle = TC.red; c.lineWidth = 2.6; c.stroke();
+  c.fillStyle = '#9b8fae';
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; c.beginPath(); c.arc(Math.cos(a) * 8.6, Math.sin(a) * 8.6, 1.2, 0, 7); c.fill(); }
+  const p = 0.8 + 0.2 * Math.sin(t * 9), lg = c.createRadialGradient(0, 0, 0, 0, 0, 7.5 * p);
+  lg.addColorStop(0, '#ffffff'); lg.addColorStop(0.4, '#ff6a80'); lg.addColorStop(1, tuA(TC.red, 0));
+  c.fillStyle = lg; c.beginPath(); c.arc(0, 0, 7.5 * p, 0, 7); c.fill();
+  c.restore();
+}
+function pcTurnArm(c, len, w, t) {
+  const hw = w * 0.2;
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,0.3)'; tuRR(c, -hw + 2, -len + 2, hw * 2, len, hw * 0.8); c.fill();
+  const g = c.createLinearGradient(-hw, 0, hw, 0); g.addColorStop(0, '#2b464e'); g.addColorStop(0.5, '#93dccb'); g.addColorStop(1, '#2b464e');
+  c.fillStyle = g; tuRR(c, -hw, -len, hw * 2, len, hw * 0.8); c.fill();
+  c.strokeStyle = TC.mint; c.lineWidth = 2; tuRR(c, -hw, -len, hw * 2, len, hw * 0.8); c.stroke();
+  c.fillStyle = 'rgba(10,30,34,0.75)';
+  for (let y = 12; y < len - 4; y += 14) { c.beginPath(); c.arc(0, -y, 1.8, 0, 7); c.fill(); }
+  c.restore();
+}
+function pcTurnHub(c, jam, t) {
+  c.save();
+  const g = c.createRadialGradient(-3, -3, 1, 0, 0, 14); g.addColorStop(0, '#6f8f98'); g.addColorStop(1, '#16262c');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 11.5, 0, 7); c.fill();
+  c.strokeStyle = jam ? TC.amber : TC.mint; c.lineWidth = 2.6; c.stroke();
+  c.strokeStyle = jam ? TC.amber : '#d6fff5'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 5, -0.4, 4.4); c.stroke();
+  c.fillStyle = jam ? TC.amber : '#d6fff5'; c.beginPath(); c.moveTo(4.2, -4.6); c.lineTo(8.4, -4.2); c.lineTo(5.6, -0.8); c.closePath(); c.fill();
+  c.restore();
+}
+function pcTurnNext(c, jam, t) {
+  c.save();
+  c.strokeStyle = jam ? tuA(TC.amber, 0.6 + 0.4 * Math.sin(t * 12)) : tuA(TC.mint, 0.55); c.lineWidth = jam ? 2.6 : 1.8; c.setLineDash([4, 4]);
+  tuRR(c, -13.5, -13.5, 27, 27, 5); c.stroke();
+  c.restore();
+}
+function drawLab(piece, size, offX, offY, tw, kk, nowT) {
+  const L = cur.lab, t = xs.tick, sol = xs.blocks.concat(trailCells(xs));
+  const cc = (x, y) => [offX + x * size + tw / 2, offY + y * size + tw / 2];
+  labV.bm = labV.bm || [];
+  L.bombs.forEach((B, i) => { if (labV.ps && labV.ps[i] === 1 && xs.bombs[i].s === 2) labV.bm[i] = nowT; });
+  labV.ps = xs.bombs.map(b => b.s);
+  for (const g of L.gates) piece(g.x, g.y, c => pcGate(c, g.c, nowT));
+  for (const bs of L.blasts) {
+    const on = labLaserOn(bs, t), soon = labLaserOn(bs, t + 1);
+    for (const q of bs.cells) piece(q.x, q.y, c => pcBlastTile(c, on, soon, nowT));
+    piece(bs.x, bs.y, c => pcBlastDev(c, on, soon, nowT));
+  }
+  for (const s of L.spikes) piece(s.x, s.y, c => pcSpike(c, labSpikeOn(s, t), labSpikeOn(s, t + 1), nowT));
+  for (const l of L.lasers) {
+    const on = labLaserOn(l, t), soon = labLaserOn(l, t + 1);
+    for (const q of labLaserCells(l, sol)) piece(q.x, q.y, c => pcBeam(c, l.dx, l.dy, on, soon, nowT));
+    piece(l.x, l.y, c => pcTurret(c, l.dx, l.dy, on, soon, nowT));
+    if (on) { const b0 = { x: l.x + l.dx * (labLaserCells(l, sol).length + 1), y: l.y + l.dy * (labLaserCells(l, sol).length + 1) }; if (hasBlk(sol, b0.x, b0.y)) piece(b0.x, b0.y, c => { c.fillStyle = tuA('#ffffff', 0.55); c.beginPath(); c.arc(-l.dx * 12, -l.dy * 12, 6 + 3 * Math.sin(nowT * 50), 0, 7); c.fill(); }); }
+  }
+  L.bombs.forEach((B, i) => {
+    const bm = xs.bombs[i];
+    if (bm.s !== 2) { for (const q of B.cells) piece(q.x, q.y, c => pcBombTile(c, bm.s === 1, nowT)); piece(B.x, B.y, c => pcBomb(c, bm.s === 1, bm.c, nowT)); }
+    const age = nowT - (labV.bm[i] || -9);
+    if (age < 0.6) {
+      const [bx, by] = cc(B.x, B.y), k = age / 0.6, R = (B.r + 0.7) * size * (0.4 + k * 0.8);
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, R); g.addColorStop(0, tuA('#ffffff', 0.9 * (1 - k))); g.addColorStop(0.5, tuA('#ff5a45', 0.6 * (1 - k))); g.addColorStop(1, tuA(TC.red, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, R, 0, 7); ctx.fill();
+    }
+  });
+  L.trails.forEach((tl, i) => {
+    const tt = xs.tr[i];
+    if (!tt.w || !hasBlk(tt.cells, tl.x, tl.y)) piece(tl.x, tl.y, c => pcTrailPad(c, !!tt.w, nowT));
+    for (const q of tt.cells) piece(q.x, q.y, c => pcTrailWall(c, 6 - tt.n));
+  });
+  for (const q of xs.blocks) piece(q.x, q.y, pcCrate);
+  for (const lp of L.loops) {
+    ctx.save(); ctx.lineCap = 'round';
+    ctx.beginPath(); lp.cells.forEach((q, i) => { const [x, y] = cc(q.x, q.y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath();
+    ctx.strokeStyle = tuA(TC.red, 0.12); ctx.lineWidth = 9; ctx.stroke();
+    ctx.strokeStyle = tuA(TC.red, 0.5); ctx.lineWidth = 2; ctx.setLineDash([2, 6]); ctx.stroke();
+    ctx.restore();
+  }
+  L.sweeps.forEach((s, i) => {
+    labV.ang[i] += ((t + s.ph) * Math.PI / 2 - labV.ang[i]) * 0.25;
+    const cz = labSweepCells(s, t, sol), n = cz.length;
+    for (const q of labSweepZone(s, t + 1, sol)) if (!cz.some(z => z.x === q.x && z.y === q.y)) piece(q.x, q.y, c => pcBlastTile(c, false, true, nowT));
+    const [cx, cy] = cc(s.x, s.y);
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.strokeStyle = tuA(TC.red, 0.13); ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.arc(0, 0, s.len * size, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.rotate(labV.ang[i]);
+    if (n > 0) {
+      pcBlade(ctx, n * size + size * 0.3, tw, nowT);
+    }
+    ctx.restore();
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(kk, kk); pcSweepHub(ctx, nowT); ctx.restore();
+  });
+  L.turns.forEach((tn, i) => {
+    const idx = xs.ts[i];
+    labV.tp = labV.tp || []; labV.tt = labV.tt || []; labV.ta = labV.ta || [];
+    if (labV.tp[i] === undefined) { labV.tp[i] = idx; labV.tt[i] = labV.ta[i] = idx * Math.PI / 2; }
+    let dl = (idx - labV.tp[i] + 4) % 4; if (dl === 3) dl = -1;
+    labV.tt[i] += dl * Math.PI / 2; labV.tp[i] = idx; labV.ta[i] += (labV.tt[i] - labV.ta[i]) * 0.25;
+    const land = labTurnCells(tn, (idx + 1) % 4), jam = land.some(q => (q.x === green.x && q.y === green.y) || (q.x === blue.x && q.y === blue.y));
+    for (const q of land) piece(q.x, q.y, c => pcTurnNext(c, jam, nowT));
+    const n = labTurnCells(tn, idx).length, [cx, cy] = cc(tn.x, tn.y);
+    if (n > 0) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(labV.ta[i]); pcTurnArm(ctx, n * size + size * 0.42, tw, nowT); ctx.restore(); }
+    piece(tn.x, tn.y, c => pcTurnHub(c, jam, nowT));
+  });
+  const bl = [];
+  L.loops.forEach((lp, i) => bl.push({ p: lp.cells[xs.loops[i]], k: 'l' }));
+  L.echoes.forEach((e, i) => bl.push({ p: xs.echoes[i], k: 'e', e }));
+  L.chasers.forEach((ch, i) => bl.push({ p: xs.chasers[i], k: 'c', ch }));
+  bl.forEach((o, i) => {
+    const v = labV.b[i] || (labV.b[i] = { x: o.p.x, y: o.p.y });
+    v.x += (o.p.x - v.x) * 0.35; v.y += (o.p.y - v.y) * 0.35;
+    const [x, y] = cc(v.x, v.y);
+    ctx.save(); ctx.translate(x, y); ctx.scale(kk, kk);
+    if (o.k === 'l') tuSaw(ctx, 0, 0, nowT * 3 + i);
+    if (o.k === 'e') pcEcho(ctx, o.e.m, nowT);
+    if (o.k === 'c') {
+      const gp = cc(green.x, green.y), bp = cc(blue.x, blue.y);
+      const T = Math.hypot(gp[0] - x, gp[1] - y) <= Math.hypot(bp[0] - x, bp[1] - y) ? gp : bp;
+      pcChaser(ctx, T[0] - x, T[1] - y, (t + 1) % o.ch.ev === 0, nowT);
+    }
+    ctx.restore();
+  });
+}
 
 function parseLevel(def) {
   const rows = def.rows;
@@ -673,7 +1229,7 @@ function parseLevel(def) {
       else if (ONEWAY_DIRS[ch]) oneway[key] = ONEWAY_DIRS[ch];
     }
   }
-  return { w, h, walls, switches, doors, hazards, oneway, freeze, shift, teleA, teleB, greenStart, blueStart, greenGoal, blueGoal, name: def.name, par: def.par, hint: def.hint || '', intro: def.intro || '' };
+  return { w, h, walls, switches, doors, hazards, oneway, freeze, shift, teleA, teleB, greenStart, blueStart, greenGoal, blueGoal, lab: buildLab(def.lab, w, h, walls), name: def.name, par: def.par, hint: def.hint || '', intro: def.intro || '' };
 }
 
 /* ---------- Game state ---------- */
@@ -686,7 +1242,7 @@ let unlocked = 1;   // mirrors unlockedByWorld[currentWorld]
 let stars = {};      // mirrors starsByWorld[currentWorld]
 function activeLevels() { return currentWorld === 4 ? LEVELS_DATA_4 : currentWorld === 3 ? LEVELS_DATA_3 : LEVELS_DATA; }
 
-const SAVE_KEY = 'mirrorMazeSave_v1';
+const SAVE_KEY = 'mirrorMazeLabSave_v1';
 const LEVEL_SET = 11;   // bump when levels are redesigned so old stars/unlocks are not applied to new levels
 const UNLOCK_ALL = true;   // testing: every level open from the start. Set to false to restore normal progression.
 function applyUnlockAll() { if (UNLOCK_ALL) unlocked = activeLevels().length; }
@@ -744,6 +1300,7 @@ const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math
 let greenTrail = [], blueTrail = [];
 let hazardsState = [];
 let hazardsV = [];
+let xs = null, labV = null;
 let moves = 0;
 let dead = false;
 let won = false;
@@ -754,6 +1311,8 @@ let doorPortals = [];
 let particles = [];
 let shake = 0;
 let squashGreen = 0, squashBlue = 0;
+let bumpG = null, bumpB = null, bumpKick = null;
+const BUMP_MS = 420;
 let greenFacing = {x:1,y:0}, blueFacing = {x:-1,y:0};
 
 // Mirror shift: how the blue ball answers the player's input.
@@ -819,9 +1378,10 @@ function undoMove() {
   green = { ...s.green }; blue = { ...s.blue };
   mirrorMode = s.mirror; updateModeBadge(false);
   hazardsState = s.hz.map(h => ({ ...h }));
+  if (s.xs) xs = xClone(s.xs);
   moves = s.moves;
   document.getElementById('moveLabel').textContent = moves + (moves === 1 ? ' move' : ' moves');
-  dead = false; shake = 0;
+  dead = false; shake = 0; bumpG = bumpB = bumpKick = null;
   document.getElementById('deathMsg').textContent = '';
   tpFx.green = null; tpFx.blue = null;
   greenTrail = []; blueTrail = [];
@@ -852,6 +1412,7 @@ function loadLevel(idx) {
   greenTrail = []; blueTrail = [];
   hazardsState = cur.hazards.map(h => ({...h, rotTarget: 0}));
   hazardsV = hazardsState.map(h => ({x:h.x, y:h.y, rot:0}));
+  xs = xInit(); labV = { b: [], ang: cur.lab.sweeps.map(s => s.ph * Math.PI / 2) };
   moves = 0;
   dead = false;
   won = false;
@@ -886,11 +1447,11 @@ function predictHazardDir(hz) {
   // if continuing that direction would bounce, the NEXT move already goes the other way
   if (hz.axis === 'h') {
     const nx = hz.x + hz.dir;
-    if (nx < 0 || nx >= cur.w || cur.walls.has(nx+','+hz.y)) return -hz.dir;
+    if (nx < 0 || nx >= cur.w || cur.walls.has(nx+','+hz.y) || hasBlkS(xs, nx, hz.y)) return -hz.dir;
     return hz.dir;
   } else {
     const ny = hz.y + hz.dir;
-    if (ny < 0 || ny >= cur.h || cur.walls.has(hz.x+','+ny)) return -hz.dir;
+    if (ny < 0 || ny >= cur.h || cur.walls.has(hz.x+','+ny) || hasBlkS(xs, hz.x, ny)) return -hz.dir;
     return hz.dir;
   }
 }
@@ -907,6 +1468,61 @@ function isOpen(x, y, switchActive, dx, dy) {
   return true;
 }
 
+function startBumps(dx, dy, bd, gOk, bOk) {
+  const now = Date.now();
+  bumpG = { dx, dy, t0: now, stuck: !gOk };
+  bumpB = { dx: bd.x, dy: bd.y, t0: now, stuck: !bOk };
+  const s = !gOk ? bumpG : !bOk ? bumpB : null;
+  bumpKick = s ? { dx: s.dx, dy: s.dy, t0: now } : null;
+  if (s) vib(12);
+}
+function boardKick() {
+  if (!bumpKick) return { x: 0, y: 0 };
+  const k = (Date.now() - bumpKick.t0) / BUMP_MS;
+  if (k < 0 || k >= 0.7) return { x: 0, y: 0 };
+  const v = 3.2 * (k < 0.16 ? k / 0.16 : Math.pow(1 - (k - 0.16) / 0.54, 2));
+  return { x: bumpKick.dx * v, y: bumpKick.dy * v };
+}
+function bumpOffset(b, size) {
+  const none = { x: 0, y: 0, sq: 0, sx: 1, sy: 1 };
+  if (!b) return none;
+  const k = (Date.now() - b.t0) / BUMP_MS;
+  if (k >= 1 || k < 0) return none;
+  const amp = b.stuck ? 0.17 : 0.06;
+  const d = k < 0.32 ? amp * Math.sin(k / 0.32 * Math.PI / 2) : amp * Math.cos((k - 0.32) / 0.68 * Math.PI * 1.25) * (1 - (k - 0.32) / 0.68);
+  let sx = 1, sy = 1;
+  if (b.stuck) {
+    const c = k < 0.32 ? k / 0.32 : Math.max(0, 1 - (k - 0.32) / 0.4);
+    if (b.dx) { sx = 1 - 0.13 * c; sy = 1 + 0.07 * c; } else { sy = 1 - 0.13 * c; sx = 1 + 0.07 * c; }
+  }
+  return { x: b.dx * d * size, y: b.dy * d * size, sq: 0, sx, sy };
+}
+function drawBumpFx(v, b, color, offX, offY, size) {
+  if (!b || !b.stuck) return;
+  const k = (Date.now() - b.t0) / BUMP_MS;
+  if (k < 0.26 || k >= 0.95) return;
+  const ik = (k - 0.26) / 0.69, a = Math.pow(1 - ik, 1.5);
+  const cx = offX + v.x * size + size / 2, cy = offY + v.y * size + size / 2;
+  const ang = Math.atan2(b.dy, b.dx), ex = cx + b.dx * size * 0.5, ey = cy + b.dy * size * 0.5, px = -b.dy, py = b.dx;
+  const gx = Math.round(v.x) + b.dx, gy = Math.round(v.y) + b.dy, inside = gx >= 0 && gy >= 0 && gx < cur.w && gy < cur.h;
+  const band = (len, alpha) => {
+    const g = ctx.createLinearGradient(ex, ey, ex + b.dx * len, ey + b.dy * len);
+    g.addColorStop(0, 'rgba(255,255,255,' + alpha + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.beginPath();
+    const hw = size * 0.46;
+    ctx.moveTo(ex - px * hw, ey - py * hw); ctx.lineTo(ex + px * hw, ey + py * hw);
+    ctx.lineTo(ex + px * hw + b.dx * len, ey + py * hw + b.dy * len); ctx.lineTo(ex - px * hw + b.dx * len, ey - py * hw + b.dy * len);
+    ctx.closePath(); ctx.fill();
+  };
+  ctx.save(); ctx.lineCap = 'round';
+  if (inside) band(size * 0.5, 0.34 * a);
+  band(-size * 0.42, 0.2 * a);
+  ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 * a) + ')'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ex - px * size * 0.36, ey - py * size * 0.36); ctx.lineTo(ex + px * size * 0.36, ey + py * size * 0.36); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,' + (0.22 * a) + ')'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, size * (0.44 + 0.16 * ik), ang - 0.7, ang + 0.7); ctx.stroke();
+  ctx.restore();
+}
 function tryMove(dx, dy) {
   if (dead || won || introOpen) return;
   clearHint();
@@ -915,7 +1531,7 @@ function tryMove(dx, dy) {
     if (gh && (dx !== gh.dx || dy !== gh.dy)) { guidedWrong(gh); return; }
   }
   tpFx.green = null; tpFx.blue = null;   // a new move cancels any portal animation still playing
-  const undoSnap = { green: { ...green }, blue: { ...blue }, mirror: mirrorMode, hz: hazardsState.map(h => ({ ...h })), moves };
+  const undoSnap = { green: { ...green }, blue: { ...blue }, mirror: mirrorMode, hz: hazardsState.map(h => ({ ...h })), moves, xs: xClone(xs) };
   const switchActive = isSwitchActive();
   const greenFrozen = cur.freeze.has(blue.x + ',' + blue.y);
   const blueFrozen = cur.freeze.has(green.x + ',' + green.y);
@@ -926,16 +1542,19 @@ function tryMove(dx, dy) {
   const ngx = green.x + dx, ngy = green.y + dy;
   const bd = mirrorDir(dx, dy);
   const nbx = blue.x + bd.x, nby = blue.y + bd.y;
-  const greenOk = !greenFrozen && isOpen(ngx, ngy, switchActive, dx, dy);
-  const blueOk = !blueFrozen && isOpen(nbx, nby, switchActive, bd.x, bd.y);
+  const greenOk0 = !greenFrozen && isOpen(ngx, ngy, switchActive, dx, dy);
+  const blueOk0 = !blueFrozen && isOpen(nbx, nby, switchActive, bd.x, bd.y);
+  const lpl = cur.lab.any ? xPlan(greenOk0, blueOk0, green, blue, dx, dy, bd, xs) : null;
+  const greenOk = lpl ? lpl.gOk : greenOk0, blueOk = lpl ? lpl.bOk : blueOk0;
   // locked levels: if either ball is blocked, nothing moves and no move is used
-  if (curLocked && !(greenOk && blueOk)) { sndBlocked(); shake = 4; return; }
+  if (curLocked && !(greenOk && blueOk)) { sndBlocked(); startBumps(dx, dy, bd, greenOk, blueOk); return; }
   if (greenOk) { green.x = ngx; green.y = ngy; movedAny = true; squashGreen = 1; greenFacing = {x:dx,y:dy}; spawnSparkle(green.x, green.y, '#b6ff3d'); }
   let greenMoved = (green.x !== oldGreen.x || green.y !== oldGreen.y), blueMoved = false;
   if (blueOk) { blue.x = nbx; blue.y = nby; movedAny = true; blueMoved = true; squashBlue = 1; blueFacing = {x:bd.x,y:bd.y}; spawnSparkle(blue.x, blue.y, '#7a8bb8'); }
 
-  if (!movedAny) { sndBlocked(); shake = 4; return; }
+  if (!movedAny) { sndBlocked(); startBumps(dx, dy, bd, false, false); return; }
   pushUndo(undoSnap);
+  if (lpl) xs.blocks = lpl.bl;
   moves++;
   document.getElementById('moveLabel').textContent = moves + ' moves';
   sndMoveFx(greenMoved, blueMoved);
@@ -955,11 +1574,11 @@ function tryMove(dx, dy) {
     let bounced = false;
     if (hz.axis === 'h') {
       let nx = hz.x + hz.dir;
-      if (nx < 0 || nx >= cur.w || cur.walls.has(nx+','+hz.y)) { hz.dir *= -1; nx = hz.x + hz.dir; bounced = true; }
+      if (nx < 0 || nx >= cur.w || cur.walls.has(nx+','+hz.y) || hasBlkS(xs, nx, hz.y)) { hz.dir *= -1; nx = hz.x + hz.dir; bounced = true; }
       hz.x = nx;
     } else {
       let ny = hz.y + hz.dir;
-      if (ny < 0 || ny >= cur.h || cur.walls.has(hz.x+','+ny)) { hz.dir *= -1; ny = hz.y + hz.dir; bounced = true; }
+      if (ny < 0 || ny >= cur.h || cur.walls.has(hz.x+','+ny) || hasBlkS(xs, hz.x, ny)) { hz.dir *= -1; ny = hz.y + hz.dir; bounced = true; }
       hz.y = ny;
     }
     hz.rotTarget += Math.PI / 2;
@@ -978,6 +1597,12 @@ function tryMove(dx, dy) {
       triggerDeath();
       return;
     }
+  }
+
+  if (cur.lab.any) {
+    const r = xStep(xs, oldGreen, oldBlue, green, blue, dx, dy);
+    xs = r.xs;
+    if (r.dead) { triggerDeath(); return; }
   }
 
   if (cur.teleA && cur.teleB) {
@@ -1010,6 +1635,7 @@ function hintMirror(m, dx, dy) {
 function hintKey(st) {
   let k = st.gx + ',' + st.gy + '|' + st.bx + ',' + st.by + '|' + st.m;
   for (const h of st.hz) k += '|' + h.x + ',' + h.y + ',' + h.dir;
+  if (st.xs) k += xKey(st.xs);
   return k;
 }
 // one move; returns null (nothing moved), 'dead', or the new state (with .win)
@@ -1020,8 +1646,11 @@ function hintStep(st, dx, dy) {
   let gx = st.gx, gy = st.gy, bx = st.bx, by = st.by, m = st.m;
   let gMoved = false, bMoved = false;
   const bd = hintMirror(m, dx, dy);
-  const gOk = !gFrozen && isOpen(gx + dx, gy + dy, sw, dx, dy);
-  const bOk = !bFrozen && isOpen(bx + bd.x, by + bd.y, sw, bd.x, bd.y);
+  const gOk0 = !gFrozen && isOpen(gx + dx, gy + dy, sw, dx, dy);
+  const bOk0 = !bFrozen && isOpen(bx + bd.x, by + bd.y, sw, bd.x, bd.y);
+  const pl = cur.lab.any ? xPlan(gOk0, bOk0, { x: gx, y: gy }, { x: bx, y: by }, dx, dy, bd, st.xs) : null;
+  const sxs = pl ? { ...st.xs, blocks: pl.bl } : st.xs;
+  const gOk = pl ? pl.gOk : gOk0, bOk = pl ? pl.bOk : bOk0;
   if (curLocked && !(gOk && bOk)) return null;   // locked levels: a blocked ball means nothing moves
   if (gOk) { gx += dx; gy += dy; gMoved = true; }
   if (bOk) { bx += bd.x; by += bd.y; bMoved = true; }
@@ -1033,11 +1662,11 @@ function hintStep(st, dx, dy) {
   for (const h of hz) {
     if (h.axis === 'h') {
       let nx = h.x + h.dir;
-      if (nx < 0 || nx >= cur.w || cur.walls.has(nx + ',' + h.y)) { h.dir *= -1; nx = h.x + h.dir; }
+      if (nx < 0 || nx >= cur.w || cur.walls.has(nx + ',' + h.y) || hasBlkS(sxs, nx, h.y)) { h.dir *= -1; nx = h.x + h.dir; }
       h.x = nx;
     } else {
       let ny = h.y + h.dir;
-      if (ny < 0 || ny >= cur.h || cur.walls.has(h.x + ',' + ny)) { h.dir *= -1; ny = h.y + h.dir; }
+      if (ny < 0 || ny >= cur.h || cur.walls.has(h.x + ',' + ny) || hasBlkS(sxs, h.x, ny)) { h.dir *= -1; ny = h.y + h.dir; }
       h.y = ny;
     }
   }
@@ -1046,6 +1675,12 @@ function hintStep(st, dx, dy) {
     if ((h.x===gx&&h.y===gy) || (h.x===bx&&h.y===by) ||
         (o.x===gx&&o.y===gy&&h.x===st.gx&&h.y===st.gy) ||
         (o.x===bx&&o.y===by&&h.x===st.bx&&h.y===st.by)) return 'dead';
+  }
+  let nxs = sxs;
+  if (cur.lab.any) {
+    const r = xStep(sxs, { x: st.gx, y: st.gy }, { x: st.bx, y: st.by }, { x: gx, y: gy }, { x: bx, y: by }, dx, dy);
+    if (r.dead) return 'dead';
+    nxs = r.xs;
   }
   if (cur.teleA && cur.teleB) {
     const port = (x, y) => {
@@ -1057,13 +1692,14 @@ function hintStep(st, dx, dy) {
     gx = pg.x; gy = pg.y; bx = pb.x; by = pb.y;
   }
   const win = gx===cur.greenGoal.x && gy===cur.greenGoal.y && bx===cur.blueGoal.x && by===cur.blueGoal.y;
-  return { gx, gy, bx, by, m, hz, win };
+  return { gx, gy, bx, by, m, hz, win, xs: nxs };
 }
 // BFS from the live state. Returns {dx,dy,left} for the first move of a shortest solution, or null.
 function hintSolve() {
   const DIRS = [[0,-1],[0,1],[-1,0],[1,0]];
   const start = { gx: green.x, gy: green.y, bx: blue.x, by: blue.y, m: mirrorMode,
-                  hz: hazardsState.map(h => ({ x: h.x, y: h.y, dir: h.dir, axis: h.axis })) };
+                  hz: hazardsState.map(h => ({ x: h.x, y: h.y, dir: h.dir, axis: h.axis })),
+                  xs: cur.lab.any ? xClone(xs) : null };
   const seen = new Set([hintKey(start)]);
   let frontier = [{ st: start, first: null }];
   for (let depth = 1; depth <= 80 && frontier.length && seen.size < 400000; depth++) {
@@ -1101,7 +1737,7 @@ function showHint() {
 
 /* ---------- Guided practice (World 1, levels 1-1 to 1-5) ---------- */
 let guidedActive = false;
-const GUIDED_LEVELS = 5;
+const GUIDED_LEVELS = 3;
 const DIR_NAMES = { '0,-1': 'up', '0,1': 'down', '-1,0': 'left', '1,0': 'right' };
 function guidedWanted() {
   return currentWorld === 1 && curIdx < GUIDED_LEVELS && !(stars[curIdx] > 0) && !seenIntros['guided' + curIdx];
@@ -1114,7 +1750,7 @@ function guidedCaption(h) {
   const verb = controlScheme === 'dpad' ? 'Press' : controlScheme === 'tap' ? 'Tap' : 'Swipe';
   const d = DIR_NAMES[h.dx + ',' + h.dy], bn = DIR_NAMES[bd.x + ',' + bd.y];
   const msg = verb + ' ' + d + '.';
-  return msg + '  (' + h.left + (h.left === 1 ? ' move' : ' moves') + ' left)';
+  return '';
 }
 function updateGuided() {
   const btn = document.getElementById('guidedSkip');
@@ -1128,7 +1764,7 @@ function updateGuided() {
 function guidedWrong(h) {
   sndBlocked(); shake = 4;
   hintShow = { dx: h.dx, dy: h.dy, until: Date.now() + 1e11 };
-  document.getElementById('levelHint').textContent = 'Follow the arrow: go ' + DIR_NAMES[h.dx + ',' + h.dy] + '.';
+  document.getElementById('levelHint').textContent = '';
 }
 function endGuided(markAll) {
   guidedActive = false;
@@ -1289,6 +1925,7 @@ function render() {
     shake *= 0.82;
     if (shake < 0.5) shake = 0;
   }
+  { const kk = boardKick(); if (kk.x || kk.y) ctx.translate(kk.x, kk.y); }
 
   drawAmbientBackground(W, H);
 
@@ -1354,6 +1991,8 @@ function render() {
     ctx.restore();
   }
 
+  if (cur.lab.any && xs) drawLab(piece, size, offX, offY, tw, kk, nowT2);
+
   // trails
   function drawTrail(trail, color) {
     for (let i = 0; i < trail.length; i++) {
@@ -1390,17 +2029,20 @@ function render() {
 
   if (!entering) { drawTrail(greenTrail, '#b6ff3d'); drawTrail(blueTrail, '#7a8bb8'); }
 
-  const drawEntering = (px, py, color, squash, fx, a, sc) => {
+  const drawEntering = (px, py, color, squash, fx, a, sc, bump) => {
     if (a <= 0.001) return;
-    const cx = offX + px*size + size/2, cy = offY + py*size + size/2;
+    const bo = bumpOffset(bump, size); squash += bo.sq;
+    const cx = offX + px*size + size/2 + bo.x, cy = offY + py*size + size/2 + bo.y;
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+    ctx.translate(cx, cy); ctx.scale(sc * bo.sx, sc * bo.sy); ctx.translate(-cx, -cy);
     drawBallFx(cx, cy, size*0.32, color, squash, fx);
     ctx.restore();
   };
-  drawEntering(blueV.x, blueV.y, '#7a8bb8', squashBlue, fxB, bA, bS);
-  drawEntering(greenV.x, greenV.y, '#b6ff3d', squashGreen, fxG, gA, gS);
+  drawEntering(blueV.x, blueV.y, '#7a8bb8', squashBlue, fxB, bA, bS, bumpB);
+  drawEntering(greenV.x, greenV.y, '#b6ff3d', squashGreen, fxG, gA, gS, bumpG);
+  drawBumpFx(blueV, bumpB, '#7a8bb8', offX, offY, size);
+  drawBumpFx(greenV, bumpG, '#b6ff3d', offX, offY, size);
 
   // green ripple: "this one is yours"
   if (spT < SPAWN_RIPPLE_MS) {
@@ -1694,29 +2336,37 @@ const INTRO_CARDS = {
   basics: [
     { icon: 'move',
       get title() { return controlScheme === 'dpad' ? 'Use the D-pad' : controlScheme === 'tap' ? 'Tap to move' : 'Swipe to move'; },
-      get text() {
-        return controlScheme === 'dpad' ? 'Use the arrows to move the green ball.'
-             : controlScheme === 'tap' ? 'Tap the side of the board you want to go.'
-             : 'Swipe anywhere to move the green ball.';
-      } },
-    { icon: 'mirror',  title: 'Blue mirrors you', text: 'Blue always moves the opposite way.' },
-    { icon: 'goals',   title: 'Reach the goals', text: 'Put each ball on its ring. Fewer moves, more stars.' }
+text: '' },
+    { icon: 'mirror',  title: 'Blue mirrors you', text: '' },
+    { icon: 'goals',   title: 'Reach the goals', text: '' }
   ],
-  switch: [{ icon: 'switch', title: 'Switch and door', text: 'Stand on the switch to open doors.' }],
-  hazard: [{ icon: 'hazard', title: 'Saw blades', text: 'Saws move when you move. Touch one and you restart.' }],
-  tele:   [{ icon: 'tele', title: 'Teleporters', text: 'Step into one portal, exit the other.' }],
-  oneway: [{ icon: 'oneway', title: 'One-way tiles', text: 'Enter only in the arrow direction.' }],
-  freeze: [{ icon: 'freeze', title: 'Freeze tiles', text: 'Standing on one freezes the other ball.' }],
+  switch: [{ icon: 'switch', title: 'Switch and door', text: '' }],
+  hazard: [{ icon: 'hazard', title: 'Saw blades', text: '' }],
+  tele:   [{ icon: 'tele', title: 'Teleporters', text: '' }],
+  oneway: [{ icon: 'oneway', title: 'One-way tiles', text: '' }],
+  freeze: [{ icon: 'freeze', title: 'Freeze tiles', text: '' }],
   shift:  [
-    { icon: 'shift', title: 'Mirror shift tiles', text: 'Stepping on one changes how blue moves.' },
-    { icon: 'modes', title: 'Three shift modes', text: 'Flip left/right, flip up/down, or copy you.' }
+    { icon: 'shift', title: 'Mirror shift tiles', text: '' },
+    { icon: 'modes', title: 'Three shift modes', text: '' }
   ]
 };
 INTRO_CARDS.tips = [
-  { icon: 'hint',  title: 'Stuck? Tap Hint', text: 'Hint is free. It shows your next best move.' },
-  { icon: 'stars', title: 'How stars work', text: '3 stars at par or better. 2 stars within 25% more.' }
+  { icon: 'hint',  title: 'Stuck? Tap Hint', text: '' },
+  { icon: 'stars', title: 'How stars work', text: '' }
 ];
-const INTRO_ORDER = ['switch', 'hazard', 'tele', 'oneway', 'freeze', 'shift'];
+const INTRO_ORDER = ['switch', 'hazard', 'tele', 'oneway', 'freeze', 'shift', 'xspike', 'xloop', 'xecho', 'xlaser', 'xsweep', 'xchase', 'xblast', 'xblock', 'xgate', 'xbomb', 'xtrail', 'xturn'];
+INTRO_CARDS.xspike = [{ icon: 'xspike', title: 'Spikes', text: '' }];
+INTRO_CARDS.xloop = [{ icon: 'xloop', title: 'Loop blade', text: '' }];
+INTRO_CARDS.xecho = [{ icon: 'xecho', title: 'Echo blade', text: '' }];
+INTRO_CARDS.xlaser = [{ icon: 'xlaser', title: 'Laser turret', text: '' }];
+INTRO_CARDS.xsweep = [{ icon: 'xsweep', title: 'Slasher', text: '' }];
+INTRO_CARDS.xblast = [{ icon: 'xblast', title: 'Area blast', text: '' }];
+INTRO_CARDS.xblock = [{ icon: 'xblock', title: 'Crates', text: '' }];
+INTRO_CARDS.xgate = [{ icon: 'xgate', title: 'Color gates', text: '' }];
+INTRO_CARDS.xbomb = [{ icon: 'xbomb', title: 'Timer bomb', text: '' }];
+INTRO_CARDS.xtrail = [{ icon: 'xtrail', title: 'Trail tile', text: '' }];
+INTRO_CARDS.xturn = [{ icon: 'xturn', title: 'Sweeper', text: '' }];
+INTRO_CARDS.xchase = [{ icon: 'xchase', title: 'Chaser', text: '' }];
 let introQueue = [], introPos = 0, introKeys = [];
 
 function introElementsIn(lvl) {
@@ -1726,7 +2376,11 @@ function introElementsIn(lvl) {
     tele: !!lvl.teleA,
     oneway: Object.keys(lvl.oneway).length > 0,
     freeze: lvl.freeze.size > 0,
-    shift: Object.keys(lvl.shift).length > 0
+    shift: Object.keys(lvl.shift).length > 0,
+    xspike: lvl.lab.spikes.length > 0, xloop: lvl.lab.loops.length > 0, xecho: lvl.lab.echoes.length > 0,
+    xlaser: lvl.lab.lasers.length > 0, xsweep: lvl.lab.sweeps.length > 0, xchase: lvl.lab.chasers.length > 0,
+    xblast: lvl.lab.blasts.length > 0, xblock: lvl.lab.blocks.length > 0, xgate: lvl.lab.gates.length > 0,
+    xbomb: lvl.lab.bombs.length > 0, xtrail: lvl.lab.trails.length > 0, xturn: lvl.lab.turns.length > 0
   };
 }
 
@@ -1786,6 +2440,7 @@ function renderIntroCard() {
   const card = introQueue[introPos];
   document.getElementById('introTitle').textContent = card.title;
   document.getElementById('introText').textContent = card.text;
+  document.getElementById('introText').style.display = card.text ? '' : 'none';
   const dots = document.getElementById('introDots');
   dots.innerHTML = '';
   if (introQueue.length > 1) {
@@ -1816,6 +2471,17 @@ document.getElementById('howBtn').addEventListener('click', () => {
   const all = [];
   ['basics'].concat(INTRO_ORDER, ['tips']).forEach(k => INTRO_CARDS[k].forEach(c => all.push(c)));
   showIntroSequence(all, []);
+});
+
+document.getElementById('tutBtn').addEventListener('click', () => {
+  sndClick();
+  if (introOpen || !cur) return;
+  const present = introElementsIn(cur), cards = [];
+  if (currentWorld === 1 && curIdx < GUIDED_LEVELS) INTRO_CARDS.basics.forEach(c => cards.push(c));
+  INTRO_ORDER.forEach(k => { if (present[k]) INTRO_CARDS[k].forEach(c => cards.push(c)); });
+  if (!cards.length) INTRO_CARDS.basics.forEach(c => cards.push(c));
+  showIntroSequence(cards, []);
+  document.getElementById('tutBtn').blur();
 });
 
 // Reset: wipes levels, stars and seen tutorials (keeps the control scheme). Needs a second tap to confirm.
@@ -2057,10 +2723,26 @@ function pcFreeze(c, lit) {
   c.restore();
 }
 function pcShift(c, mode, lit) {
-  const x = -TT/2, y = -TT/2;
-  c.fillStyle = tuA(TC.mint, lit ? 0.22 : 0.13); tuRR(c, x, y, TT, TT, 5); c.fill();
-  c.strokeStyle = tuA(TC.mint, lit ? 0.85 : 0.55); c.lineWidth = 1.2; tuRR(c, x, y, TT, TT, 5); c.stroke();
-  drawModeGlyph(c, 0, 0, 8, mode, TC.mint, 1.6);
+  const x = -TT / 2, y = -TT / 2;
+  const fg = c.createLinearGradient(0, y, 0, y + TT); fg.addColorStop(0, '#3b6b70'); fg.addColorStop(1, '#16282c');
+  c.fillStyle = fg; tuRR(c, x, y, TT, TT, 6); c.fill();
+  c.save(); tuRR(c, x + 2.5, y + 2.5, TT - 5, TT - 5, 4); c.clip();
+  const gg = c.createLinearGradient(x, y, x + TT, y + TT); gg.addColorStop(0, '#2c6a72'); gg.addColorStop(1, '#0d1f24');
+  c.fillStyle = gg; c.fillRect(x, y, TT, TT);
+  c.fillStyle = 'rgba(255,255,255,' + (lit ? 0.2 : 0.1) + ')';
+  c.beginPath(); c.moveTo(x + TT * 0.15, y); c.lineTo(x + TT * 0.5, y); c.lineTo(x, y + TT * 0.5); c.lineTo(x, y + TT * 0.15); c.closePath(); c.fill();
+  c.restore();
+  const arrow = (ax, ay, dx, dy, col) => {
+    const l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, L = 7.2, hx = ax + ux * L, hy = ay + uy * L, tx = ax - ux * L, ty = ay - uy * L;
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2.6; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx - ux * 2, hy - uy * 2); c.stroke();
+    c.beginPath(); c.moveTo(hx + ux * 1.5, hy + uy * 1.5); c.lineTo(hx - ux * 4.5 - uy * 3.6, hy - uy * 4.5 + ux * 3.6); c.lineTo(hx - ux * 4.5 + uy * 3.6, hy - uy * 4.5 - ux * 3.6); c.closePath(); c.fill();
+    c.beginPath(); c.arc(tx, ty, 2.5, 0, 7); c.fill();
+  };
+  const g = [1, -1], b = mode === 1 ? [-1, -1] : mode === 2 ? [1, 1] : mode === 3 ? [1, -1] : [-1, 1];
+  c.save(); c.strokeStyle = 'rgba(190,247,234,0.45)'; c.lineWidth = 1.2; c.setLineDash([2, 2.5]); c.beginPath(); c.moveTo(0, -11); c.lineTo(0, 11); c.stroke(); c.restore();
+  arrow(-6.3, 0, g[0], g[1], TC.green); arrow(6.3, 0, b[0], b[1], '#a9b8ee');
+  c.strokeStyle = tuA(TC.mint, lit ? 1 : 0.7); c.lineWidth = lit ? 2 : 1.5; tuRR(c, x, y, TT, TT, 6); c.stroke();
 }
 
 function tuBump(t, m, mag) { const l = (t - m) / 0.25; return l > 0 && l < 1 ? -Math.sin(l*Math.PI)*mag : 0; }
@@ -2083,7 +2765,7 @@ const INTRO_SCENES = {
     const a = tuClamp((t - 0.95) / 0.2) * tuClamp((2.0 - t) / 0.2);
     if (a > 0) {
       c.globalAlpha *= a; c.font = '700 10px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillStyle = TC.amber; c.fillText('away from both goals!', 120, 126); c.globalAlpha /= a;
+      c.fillStyle = TC.amber;  c.globalAlpha /= a;
     }
     tuFingers(c, t, [[.3,0,-1],[1.3,1,0],[2.3,1,0],[3.3,0,1]]);
   }},
@@ -2106,7 +2788,7 @@ const INTRO_SCENES = {
       tuArrow(c, bp.x - 13, bp.y, bp.x - 23, bp.y, TC.amber, a);
     }
     const tx = tuClamp((t - 1.0) / 0.3) * tuClamp((4.6 - t) / 0.3);
-    if (tx > 0) { c.globalAlpha *= tx; c.fillStyle = 'rgba(255,255,255,0.7)'; c.font = '700 10px sans-serif'; c.fillText('best next move: right  \u00b7  5 moves to finish', 120, 112); c.globalAlpha /= tx || 1; }
+    if (tx > 0) { c.globalAlpha *= tx; c.fillStyle = 'rgba(255,255,255,0.7)'; c.font = '700 10px sans-serif';  c.globalAlpha /= tx || 1; }
   }},
   stars: { L: 5.4, draw(c, t) {
     const rows = [
@@ -2124,7 +2806,7 @@ const INTRO_SCENES = {
         c.fillStyle = i < r.n ? '#ffd23d' : 'rgba(255,255,255,0.22)';
         c.save(); c.translate(r.x - 16 + i * 16, 52); c.scale(k, k); c.fillText(i < r.n ? '\u2605' : '\u2606', 0, 0); c.restore();
       }
-      c.font = '700 9.5px sans-serif'; c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillText(r.label, r.x, 80);
+      c.font = '700 9.5px sans-serif'; c.fillStyle = 'rgba(255,255,255,0.7)'; 
       c.restore();
     });
   }},
@@ -2280,7 +2962,7 @@ const INTRO_SCENES = {
     const pulse = t >= 1.0 ? Math.max(0, 1 - (t - 1.0)/0.4) : 0;
     c.save(); c.translate(52, 123); c.scale(1 + pulse*0.2, 1 + pulse*0.2);
     drawModeGlyph(c, -30, 0, 7, mode, TC.mint, 1.6);
-    c.font = '700 10px sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = TC.mint; c.fillText(tuModeName[mode], -16, 0);
+    c.font = '700 10px sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = TC.mint; 
     c.restore();
     tuFingers(c, t, [[.3,1,0],[2.0,0,-1]]);
   }},
@@ -2295,13 +2977,154 @@ const INTRO_SCENES = {
       drawModeGlyph(c, x, 30, 9, mode, TC.mint, 1.8);
       const d = inputs[idx], m = tuMap(mode, d[0], d[1]);
       c.font = '700 8px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillStyle = tuA(TC.green, 0.8); c.fillText('YOU', x - 15, 66); c.fillStyle = tuA(TC.blue, 1); c.fillText('BLUE', x + 15, 66);
+      c.fillStyle = tuA(TC.green, 0.8);  c.fillStyle = tuA(TC.blue, 1); 
       tuArrow(c, x - 15 - d[0]*9, 86 - d[1]*9, x - 15 + d[0]*9, 86 + d[1]*9, TC.green, a);
       tuArrow(c, x + 15 - m[0]*9, 86 - m[1]*9, x + 15 + m[0]*9, 86 + m[1]*9, TC.blue, a);
-      c.font = '700 9px sans-serif'; c.fillStyle = TC.mint; c.fillText(names[i], x, 116);
+      c.font = '700 9px sans-serif'; c.fillStyle = TC.mint; 
     });
   }}
 };
+
+/* ---------- Obstacle Lab tutorial scenes ---------- */
+const LS = {
+  keys(cells, t0, dt) { const k = [[0, cells[0][0], cells[0][1]]]; for (let i = 1; i < cells.length; i++) { const b = t0 + (i - 1) * dt; k.push([b, cells[i - 1][0], cells[i - 1][1]], [b + 0.25, cells[i][0], cells[i][1]]); } return k; },
+  beats(n, t0, dt) { return Array.from({ length: n }, (_, i) => t0 + i * dt); },
+  ticks(t, bt) { return bt.filter(b => t >= b).length; },
+  fingers(c, t, cells, t0, dt) { tuFingers(c, t, cells.slice(1).map((q, i) => [t0 + i * dt - 0.45, q[0] - cells[i][0], q[1] - cells[i][1]])); },
+  label() {},
+  moves(c, n) { c.font = '700 9.5px sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillText('MOVES ' + n, 234, 126); },
+  at(c, P, fn) { c.save(); c.translate(P.x, P.y); fn(c); c.restore(); },
+  ball(c, G, keys, t, col) { const b = tuTrack(t, keys), p = G.at(b.x, b.y); tuBall(c, p.x, p.y, col || TC.green, b.p); return p; },
+  pos(G, keys, t) { const b = tuTrack(t, keys); return G.at(b.x, b.y); }
+};
+Object.assign(INTRO_SCENES, {
+  xspike: { L: 6.8, draw(c, t) {
+    const G = tuGrid(c, 5, 3), cells = [[0,1],[1,1],[1,0],[2,0],[2,1],[3,1],[4,1]], t0 = .8, dt = .8;
+    const n = LS.ticks(t, LS.beats(6, t0, dt)), on = n % 2 === 1;
+    LS.at(c, G.at(2, 1), q => pcSpike(q, on, !on, t));
+    LS.ball(c, G, LS.keys(cells, t0, dt), t);
+    LS.label(c, on ? 'spikes UP - stay off them' : 'spikes sunk - safe to step', on ? TC.red : TC.mint);
+    LS.moves(c, n); LS.fingers(c, t, cells, t0, dt);
+  }},
+  xloop: { L: 7.4, draw(c, t) {
+    const G = tuGrid(c, 5, 3), track = [[1,0],[2,0],[3,0],[3,1],[3,2],[2,2],[1,2],[1,1]];
+    c.save(); c.strokeStyle = tuA(TC.red, 0.5); c.lineWidth = 2; c.setLineDash([2, 5]); c.beginPath();
+    track.forEach((q, i) => { const P = G.at(q[0], q[1]); if (i) c.lineTo(P.x, P.y); else c.moveTo(P.x, P.y); }); c.closePath(); c.stroke(); c.restore();
+    const cells = [[0,1],[1,1],[2,1],[2,2],[2,1],[3,1],[4,1]], t0 = .8, dt = .8;
+    const n = LS.ticks(t, LS.beats(6, t0, dt)), sp = LS.pos(G, LS.keys(track.slice(0, 7), t0, dt), t);
+    tuSaw(c, sp.x, sp.y, t * 3);
+    LS.ball(c, G, LS.keys(cells, t0, dt), t);
+    LS.label(c, 'it laps its track - cross when it is away', TC.amber);
+    LS.moves(c, n); LS.fingers(c, t, cells, t0, dt);
+  }},
+  xecho: { L: 6.2, draw(c, t) {
+    const G = tuGrid(c, 5, 3), t0 = .8, dt = .8;
+    const gc = [[0,1],[1,1],[2,1],[3,1],[2,1],[1,1]], sc = [[1,0],[2,0],[3,0],[4,0],[3,0],[2,0]], dc = [[3,2],[2,2],[1,2],[0,2],[1,2],[2,2]];
+    const sp = LS.pos(G, LS.keys(sc, t0, dt), t), dp = LS.pos(G, LS.keys(dc, t0, dt), t);
+    LS.at(c, sp, q => pcEcho(q, 's', t)); LS.at(c, dp, q => pcEcho(q, 'm', t));
+    LS.ball(c, G, LS.keys(gc, t0, dt), t);
+    LS.label(c, 'solid copies you  \u00b7  dashed goes opposite', TC.violet);
+    LS.moves(c, LS.ticks(t, LS.beats(5, t0, dt))); LS.fingers(c, t, gc, t0, dt);
+  }},
+  xlaser: { L: 7.2, draw(c, t) {
+    const G = tuGrid(c, 5, 3, [[0,1]]), cells = [[1,0],[2,0],[3,0],[4,0],[4,1],[4,2],[3,2]], t0 = .8, dt = .8;
+    const n = LS.ticks(t, LS.beats(6, t0, dt)), on = n > 0 && n % 3 === 0, soon = (n + 1) % 3 === 0;
+    for (let x = 1; x <= 4; x++) LS.at(c, G.at(x, 1), q => pcBeam(q, 1, 0, on, soon, t));
+    LS.at(c, G.at(0, 1), q => pcTurret(q, 1, 0, on, soon, t));
+    LS.ball(c, G, LS.keys(cells, t0, dt), t);
+    LS.label(c, on ? 'FIRE!' : soon ? 'charging - get off the line' : 'cross between shots', on ? TC.red : soon ? TC.amber : TC.mint);
+    LS.moves(c, n); LS.fingers(c, t, cells, t0, dt);
+  }},
+  xsweep: { L: 7.2, draw(c, t) {
+    const G = tuGrid(c, 5, 3, [[2,1]]), cells = [[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[4,1]], t0 = .8, dt = .8, bt = LS.beats(6, t0, dt);
+    const nT = LS.ticks(t, bt), dirs = [[0,-1],[1,0],[0,1],[-1,0]], H = G.at(2, 1);
+    const ang = bt.reduce((a, b) => a + tuEase(tuClamp((t - b) / 0.35)), 0) * Math.PI / 2;
+    const nx = (nT + 1) % 4, cur2 = nT % 4, nd = dirs[nx], cd = dirs[cur2];
+    [[nd[0], nd[1]], [nd[0] + cd[0], nd[1] + cd[1]]].forEach(v => { const q = G.at(2 + v[0], 1 + v[1]); LS.at(c, q, w => pcBlastTile(w, false, true, t)); });
+    c.save(); c.translate(H.x, H.y); c.rotate(ang);
+    pcBlade(c, TU + 10, 31, t); c.restore();
+    LS.at(c, H, q => pcSweepHub(q, t));
+    LS.ball(c, G, LS.keys(cells, t0, dt), t);
+    LS.label(c, 'whole arm + its sweep are deadly (amber = next)', TC.red);
+    LS.moves(c, LS.ticks(t, bt)); LS.fingers(c, t, cells, t0, dt);
+  }},
+  xchase: { L: 7.2, draw(c, t) {
+    const G = tuGrid(c, 5, 3, [[3,1]]), cells = [[0,1],[0,0],[0,1],[1,1],[0,1],[0,2],[1,2]], t0 = .8, dt = .8, t6 = t0 + 5 * dt;
+    const n = LS.ticks(t, LS.beats(6, t0, dt)), ck = [[0,4,1],[t6,4,1],[t6 + .25,4,2]];
+    const cp = LS.pos(G, ck, t), bp = LS.pos(G, LS.keys(cells, t0, dt), t);
+    LS.at(c, cp, q => pcChaser(q, bp.x - cp.x, bp.y - cp.y, (n + 1) % 2 === 0, t));
+    LS.ball(c, G, LS.keys(cells, t0, dt), t);
+    LS.label(c, n < 6 ? 'walls trap it - bright ring = steps next' : 'it finds a way round', n < 6 ? TC.amber : TC.red);
+    LS.moves(c, n); LS.fingers(c, t, cells, t0, dt);
+  }},
+  xblast: { L: 7.6, draw(c, t) {
+    const G = tuGrid(c, 5, 3, [[2,1]]), cells = [[0,0],[0,1],[0,0],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0]], t0 = .7, dt = .7;
+    const n = LS.ticks(t, LS.beats(8, t0, dt)), on = n > 0 && n % 4 === 0, soon = (n + 1) % 4 === 0;
+    for (let y = 0; y < 3; y++) for (let x = 1; x <= 3; x++) if (!(x === 2 && y === 1)) LS.at(c, G.at(x, y), q => pcBlastTile(q, on, soon, t));
+    LS.at(c, G.at(2, 1), q => pcBlastDev(q, on, soon, t));
+    LS.ball(c, G, LS.keys(cells, t0, dt), t);
+    LS.label(c, on ? 'BLAST!' : soon ? 'about to blast - leave the area' : 'it hits every tile around it', on ? TC.red : soon ? TC.amber : TC.mint);
+    LS.moves(c, n); LS.fingers(c, t, cells, t0, dt);
+  }},
+  xblock: { L: 6.2, draw(c, t) {
+    const G = tuGrid(c, 5, 3, [[2,0]]), cells = [[0,1],[1,1],[1,2],[2,2],[3,2]], t0 = .8, dt = .8;
+    const n = LS.ticks(t, LS.beats(4, t0, dt)), on = n > 0 && n % 3 === 0, soon = (n + 1) % 3 === 0;
+    if (n < 1) LS.at(c, G.at(2, 1), q => pcBeam(q, 0, 1, false, soon, t));
+    LS.at(c, G.at(2, 2), q => pcBeam(q, 0, 1, false, soon && n < 1, t));
+    LS.at(c, G.at(2, 0), q => pcTurret(q, 0, 1, on, soon, t));
+    const cr = LS.pos(G, [[0,1,1],[t0,1,1],[t0 + .25,2,1]], t);
+    LS.at(c, cr, pcCrate);
+    if (on) LS.at(c, G.at(2, 1), q => { q.fillStyle = tuA('#ffffff', 0.7); q.beginPath(); q.arc(0, -12, 5 + 3 * Math.sin(t * 50), 0, 7); q.fill(); });
+    LS.ball(c, G, LS.keys(cells, t0, dt), t);
+    LS.label(c, n < 1 ? 'push the crate into the beam' : 'the crate shields the tile behind it', TC.amber);
+    LS.moves(c, n); LS.fingers(c, t, cells, t0, dt);
+  }},
+  xgate: { L: 6.6, draw(c, t) {
+    const G = tuGrid(c, 5, 3);
+    LS.at(c, G.at(3, 1), q => pcGate(q, 'b', t));
+    const gk = [[0,0,1],[1.9,0,1],[2.15,0,2],[2.7,0,2],[2.95,1,2],[3.5,1,2],[3.75,2,2],[4.3,2,2],[4.55,3,2]];
+    const bk = [[0,4,1],[1.9,4,1],[2.15,4,0],[2.7,4,0],[2.95,3,0],[3.5,3,0],[3.75,2,0],[4.3,2,0],[4.55,1,0]];
+    const k = tuClamp(1 - Math.abs(t - 0.95) / 0.2);
+    const g = tuTrack(t, gk), b = tuTrack(t, bk), gp = G.at(g.x, g.y), bp = G.at(b.x, b.y);
+    tuBall(c, gp.x, gp.y, TC.green, g.p, 1, 4 * k); tuBall(c, bp.x, bp.y, TC.blue, b.p, 1, -4 * k);
+    if (k > 0) { c.fillStyle = tuA(TC.red, k * 0.2); c.fillRect(0, 0, 240, 136); }
+    LS.label(c, t < 1.9 ? 'blue gate stops blue - so neither moves' : 'find a route both can take', t < 1.9 ? TC.red : TC.mint);
+    tuFingers(c, t, [[.45,1,0],[1.45,0,1],[2.25,1,0],[3.05,1,0],[3.85,1,0]]);
+  }},
+  xbomb: { L: 7.4, draw(c, t) {
+    const G = tuGrid(c, 5, 3), cells = [[0,1],[1,1],[1,2],[0,2],[0,1],[1,1],[2,1],[3,1],[4,1]], t0 = .7, dt = .7, bt = LS.beats(8, t0, dt);
+    const n = LS.ticks(t, bt), armed = n >= 1 && n <= 3, gone = n >= 4;
+    if (!gone) for (let y = 0; y < 3; y++) for (let x = 1; x <= 3; x++) LS.at(c, G.at(x, y), q => pcBombTile(q, armed, t));
+    if (!gone) LS.at(c, G.at(2, 1), q => pcBomb(q, armed, 4 - n, t));
+    const age = t - bt[3];
+    if (age > 0 && age < 0.6) { const P = G.at(2, 1), k = age / 0.6, R = 70 * (0.4 + k * 0.8), g = c.createRadialGradient(P.x, P.y, 0, P.x, P.y, R); g.addColorStop(0, tuA('#ffffff', 0.9 * (1 - k))); g.addColorStop(0.5, tuA('#ff5a45', 0.6 * (1 - k))); g.addColorStop(1, tuA(TC.red, 0)); c.fillStyle = g; c.beginPath(); c.arc(P.x, P.y, R, 0, 7); c.fill(); }
+    LS.ball(c, G, LS.keys(cells, t0, dt), t);
+    LS.label(c, n < 1 ? 'step into the dashed area...' : armed ? 'fuse counts down - get out!' : 'boom - the bomb is gone for good', n < 1 ? TC.mint : armed ? TC.amber : TC.red);
+    LS.moves(c, n); LS.fingers(c, t, cells, t0, dt);
+  }},
+  xtrail: { L: 7.0, draw(c, t) {
+    const G = tuGrid(c, 5, 3), cells = [[0,1],[1,1],[2,1],[3,1],[4,1],[4,2],[3,2],[2,2]], t0 = .7, dt = .7;
+    const n = LS.ticks(t, LS.beats(7, t0, dt)), nn = n - 1, walls = [[1,1],[2,1],[3,1]].slice(0, Math.max(0, Math.min(3, n - 1)));
+    if (n < 2 || n >= 7) LS.at(c, G.at(1, 1), q => pcTrailPad(q, n === 1, t));
+    if (n >= 2 && n < 7) walls.forEach(w => LS.at(c, G.at(w[0], w[1]), q => pcTrailWall(q, 6 - nn)));
+    LS.ball(c, G, LS.keys(cells, t0, dt), t);
+    LS.label(c, n < 1 ? 'step on the red tile' : n < 5 ? 'it walls off every tile you leave' : n < 7 ? 'walls last 3 more moves...' : 'all gone - the tile works again', n >= 7 ? TC.mint : TC.red);
+    LS.moves(c, n); LS.fingers(c, t, cells, t0, dt);
+  }},
+  xturn: { L: 6.8, draw(c, t) {
+    const G = tuGrid(c, 5, 3, [[2,1]]), cells = [[3,2],[3,1],[3,0],[2,0],[1,0],[0,0]], t0 = .8, dt = .8, bt = LS.beats(5, t0, dt);
+    const n = LS.ticks(t, bt), H = G.at(2, 1), idxs = [0,0,1,2,3,0];
+    const shake = tuClamp(1 - Math.abs(t - 1.0) / 0.2) * Math.sin(t * 60) * 0.12;
+    const ang = bt.slice(1).reduce((a, b) => a + tuEase(tuClamp((t - b) / 0.35)), 0) * Math.PI / 2 + shake;
+    const nd = [[0,-1],[1,0],[0,1],[-1,0]][(idxs[Math.min(n, 5)] + 1) % 4], jam = n === 1 || (t > 0.5 && t < 0.8);
+    LS.at(c, G.at(2 + nd[0], 1 + nd[1]), q => pcTurnNext(q, n === 1, t));
+    c.save(); c.translate(H.x, H.y); c.rotate(ang); pcTurnArm(c, TU * 0.95, 31, t); c.restore();
+    LS.at(c, H, q => pcTurnHub(q, n === 1, t));
+    LS.ball(c, G, LS.keys(cells, t0, dt), t);
+    LS.label(c, n < 1 ? 'a solid bar that turns every move' : n === 1 ? 'JAMMED - it will not turn onto you' : 'it is a wall, not a blade - time your path', n === 1 ? TC.amber : TC.mint);
+    LS.moves(c, n); LS.fingers(c, t, cells, t0, dt);
+  }}
+});
 
 function drawIntroFrame(kind, tAbs) {
   const sc = INTRO_SCENES[kind]; if (!sc) return;
