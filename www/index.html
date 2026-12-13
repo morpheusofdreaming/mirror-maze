@@ -62,8 +62,8 @@
       repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0px, transparent 1px, transparent 38px),
       var(--bg);
   }
-  #modeLegend { display: none; align-items: center; gap: 6px; }
-  #modeLegend.show { display: flex; }
+  #legend #modeLegend { display: none; align-items: center; gap: 6px; }
+  #legend #modeLegend.show { display: flex; }
   #modeLegend canvas { width: 22px; height: 22px; }
   #modeLegend b { font-weight: 700; letter-spacing: 0.5px; color: #8ff5dd; }
   #modeLegend.pulse { animation: modePulse .45s ease-out; }
@@ -669,6 +669,21 @@ const LEVELS_DATA = [
 { name:"L-12", par:6, hint:"", rows:[
   "......",".#..#.","....B.","#b....",".....g","..G#..",
 ], lab:{ turns:[[4,1,1,3]] }},
+{ name:"L-13", par:6, hint:"", rows:[
+  ".D....","...S..","#.....","B.b#.#","..gDG#",".....#",
+]},
+{ name:"L-14", par:4, hint:"", rows:[
+  "#...G.","....bt","...#..","..#...","u.g...","..B...",
+]},
+{ name:"L-15", par:6, hint:"", rows:[
+  "..#..#","..#G.V","..g<..","......",".....b",".#..B.",
+]},
+{ name:"L-16", par:4, hint:"", rows:[
+  "......","...b#.","#.B...","#G....","gF.##F","...#..",
+]},
+{ name:"L-17", par:6, hint:"", rows:[
+  "..#..#","..#G..","..g1..","......",".....b",".#..B.",
+]},
 ];
 
 // World 1 (15 levels): plain corridors 1-1..1-6, then saw blades from 1-7. Every level can be won by moving both balls
@@ -1533,8 +1548,10 @@ function tryMove(dx, dy) {
   tpFx.green = null; tpFx.blue = null;   // a new move cancels any portal animation still playing
   const undoSnap = { green: { ...green }, blue: { ...blue }, mirror: mirrorMode, hz: hazardsState.map(h => ({ ...h })), moves, xs: xClone(xs) };
   const switchActive = isSwitchActive();
-  const greenFrozen = cur.freeze.has(blue.x + ',' + blue.y);
-  const blueFrozen = cur.freeze.has(green.x + ',' + green.y);
+  // a ball on a freeze tile freezes the OTHER ball; if both stand on one, neither is frozen
+  const greenOnIce = cur.freeze.has(green.x + ',' + green.y), blueOnIce = cur.freeze.has(blue.x + ',' + blue.y);
+  const greenFrozen = blueOnIce && !greenOnIce;
+  const blueFrozen = greenOnIce && !blueOnIce;
   let movedAny = false;
   const oldGreen = { ...green };
   const oldBlue = { ...blue };
@@ -1547,7 +1564,7 @@ function tryMove(dx, dy) {
   const lpl = cur.lab.any ? xPlan(greenOk0, blueOk0, green, blue, dx, dy, bd, xs) : null;
   const greenOk = lpl ? lpl.gOk : greenOk0, blueOk = lpl ? lpl.bOk : blueOk0;
   // locked levels: if either ball is blocked, nothing moves and no move is used
-  if (curLocked && !(greenOk && blueOk)) { sndBlocked(); startBumps(dx, dy, bd, greenOk, blueOk); return; }
+  if (curLocked && !((greenOk || greenFrozen) && (blueOk || blueFrozen))) { sndBlocked(); startBumps(dx, dy, bd, greenOk || greenFrozen, blueOk || blueFrozen); return; }
   if (greenOk) { green.x = ngx; green.y = ngy; movedAny = true; squashGreen = 1; greenFacing = {x:dx,y:dy}; spawnSparkle(green.x, green.y, '#b6ff3d'); }
   let greenMoved = (green.x !== oldGreen.x || green.y !== oldGreen.y), blueMoved = false;
   if (blueOk) { blue.x = nbx; blue.y = nby; movedAny = true; blueMoved = true; squashBlue = 1; blueFacing = {x:bd.x,y:bd.y}; spawnSparkle(blue.x, blue.y, '#7a8bb8'); }
@@ -1641,8 +1658,9 @@ function hintKey(st) {
 // one move; returns null (nothing moved), 'dead', or the new state (with .win)
 function hintStep(st, dx, dy) {
   const sw = cur.switches.some(q => (q.x===st.gx&&q.y===st.gy) || (q.x===st.bx&&q.y===st.by));
-  const gFrozen = cur.freeze.has(st.bx + ',' + st.by);
-  const bFrozen = cur.freeze.has(st.gx + ',' + st.gy);
+  const gOnIce = cur.freeze.has(st.gx + ',' + st.gy), bOnIce = cur.freeze.has(st.bx + ',' + st.by);
+  const gFrozen = bOnIce && !gOnIce;
+  const bFrozen = gOnIce && !bOnIce;
   let gx = st.gx, gy = st.gy, bx = st.bx, by = st.by, m = st.m;
   let gMoved = false, bMoved = false;
   const bd = hintMirror(m, dx, dy);
@@ -1651,7 +1669,7 @@ function hintStep(st, dx, dy) {
   const pl = cur.lab.any ? xPlan(gOk0, bOk0, { x: gx, y: gy }, { x: bx, y: by }, dx, dy, bd, st.xs) : null;
   const sxs = pl ? { ...st.xs, blocks: pl.bl } : st.xs;
   const gOk = pl ? pl.gOk : gOk0, bOk = pl ? pl.bOk : bOk0;
-  if (curLocked && !(gOk && bOk)) return null;   // locked levels: a blocked ball means nothing moves
+  if (curLocked && !((gOk || gFrozen) && (bOk || bFrozen))) return null;   // locked levels: a blocked ball means nothing moves
   if (gOk) { gx += dx; gy += dy; gMoved = true; }
   if (bOk) { bx += bd.x; by += bd.y; bMoved = true; }
   if (!gMoved && !bMoved) return null;
