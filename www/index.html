@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#06080c">
 <meta name="format-detection" content="telephone=no">
-<title>Mirror Maze · Obstacle Lab</title>
+<title>Mirror Maze · Designed Levels</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
@@ -164,7 +164,7 @@
   #hud button#undoBtn { font-size: 16px; line-height: 1; padding: 6px 11px; }
   #hud button#undoBtn:disabled { opacity: 0.35; }
   #hud button#tutBtn { font-weight: 800; font-size: 15px; line-height: 1; padding: 6px 12px; }
-  #levelLabel { padding: 6px 12px !important; }
+  #levelLabel { padding: 4px 12px !important; text-align: center; white-space: nowrap; }
   #hud button#hintBtn { color: #ffd76a; border-color: rgba(255,207,61,0.45); }
   #hud button#hintBtn:active { background: rgba(255,207,61,0.18); }
   #levelLabel {
@@ -405,6 +405,7 @@
       <canvas id="mapCanvas"></canvas>
     </div>
     <button class="bigbtn ghost" id="backBtn" style="margin-top:10px;">Back</button>
+    <button class="bigbtn ghost" id="tkBtn" style="margin-top:6px;font-size:12px;padding:8px 14px;">Copy / share test report</button>
   </div>
 
   <div id="gameScreen" class="screen hidden">
@@ -588,105 +589,180 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ac
           t/u teleporter pair  g green start  b blue start  G green goal  B blue goal
 */
 const LEVELS_DATA = [
-{ name:"1-1", par:3, hint:"", rows:[
-  "#..b.","##.G.","#....","...B#",".##g.",
+{ name:"Plain 1", par:3, hint:"", rows:[
+  "g....","..G..",".....","..B..","....b"
 ]},
-{ name:"1-2", par:4, hint:"", rows:[
-  ".##..",".#.G.","..b..",".g.##","B..##",
+{ name:"Plain 2", par:4, hint:"", rows:[
+  "g....",".#.G.",".....",".B.#.","....b"
 ]},
-{ name:"1-3", par:4, rows:[
-  ".#.B.","#..g.","#....","..b..","##G##",
+{ name:"Plain 3", par:8, hint:"", rows:[
+  "g..#...",".#.....","..B#...",".......","..#.G#.",".......","......b"
 ]},
-{ name:"1-4", par:5, rows:[
-  "..#.#.","##...#","##....","#....#","....bG","Bg...#",
+{ name:"Door 1", par:8, hint:"", rows:[
+  "...##",".g..B","#D#..",".S...","G..b."
 ]},
-{ name:"1-5", par:6, rows:[
-  "..##..","g...##","...##.",".B..G.","#.#...",".#.#.b",
+{ name:"Door 2", par:12, hint:"", rows:[
+  "...b..","..#...",".G#...",".S#.B.","#D#..#","..g..#"
 ]},
-{ name:"1-6", par:6, rows:[
-  "#..#.#","#.#...","#....G","g....b","B...#.","#.#.#.",
+{ name:"Door 3", par:13, hint:"", rows:[
+  "..B...",".S#...","#D#..g","b..#D#","...#S.","...G.."
 ]},
-{ name:"1-7", par:7, hint:"", rows:[
-  "g..#.#","h...##","B....G","#.....",".###.b","..#.#.",
+{ name:"1-way 1", par:8, hint:"", rows:[
+  "g.#..",".<.G.","..#..",".B...","..#.b"
 ]},
-{ name:"1-8", par:8, rows:[
-  ".#.#.#.",".b#.#.#","#..#...",".Gv....","......B",".#.#.#.","..#...g",
+{ name:"1-way 2", par:13, hint:"", rows:[
+  "g.DS<.","..##G.","..##..","..##..",".B##..",".....b"
 ]},
-{ name:"1-9", par:8, rows:[
-  ".#.....","##..##.","#....##","g...v..","B....##",".#....G",".##...b",
+{ name:"1-way 3", par:15, hint:"", rows:[
+  "gS#.#..",".D.....","..#.#G.","..#.#..",".B#.#..",".....<.","..#.#^b"
 ]},
-{ name:"1-10", par:9, rows:[
-  "h.....b",".#....G","##...#.","....##.",".#..#..",".#B....","..gv..#",
+{ name:"Tele 1", par:4, hint:"", rows:[
+  "gt.u.","...G.",".....",".B...","....b"
 ]},
-{ name:"1-11", par:9, rows:[
-  "....Gb.","#..#v..","#..h...","..#....","..#....","gB...##",".#...#.",
+{ name:"Tele 2", par:4, hint:"", rows:[
+  "g.....","..t...",".#B...","...G..",".#.u#.",".....b"
 ]},
-{ name:"1-12", par:10, rows:[
-  "#..##.g",".#....B","#..#...","....h.#","G.....#","b.....#","...#v..",
+{ name:"Tele 3", par:5, hint:"", rows:[
+  "g......",".t.#..#",".......","..B.G#.",".#.....",".....u.","...#..b"
 ]},
-{ name:"1-13", par:10, rows:[
-  "#.#..##","g.....#","Bv.....",".#.....",".#....h","......G","##....b",
+{ name:"Gate 1", par:8, hint:"", rows:[
+  "g.#..","...G.","..#..",".B...","..#.b"
+], lab:{"gates":[[1,1,"g"]]}},
+{ name:"Gate 2", par:14, hint:"", rows:[
+  "g.##G.","......","..##..","..##..","......",".B##.b"
+], lab:{"gates":[[4,1,"g"],[1,0,"g"]]}},
+{ name:"Gate 3", par:15, hint:"", rows:[
+  "gS#.#..",".D.....","..#.#G.","..#.#..",".B#.#..",".......","..#.#.b"
+], lab:{"gates":[[5,6,"b"],[5,5,"g"]]}},
+{ name:"Sweeper 1", par:7, hint:"", rows:[
+  ".Gb##","....#",".....",".....","..gB."
+], lab:{"turns":[[2,2,1,0]]}},
+{ name:"Sweeper 2", par:9, hint:"", rows:[
+  "#...##",".....#","...gB.","......",".#....",".Gb..."
+], lab:{"turns":[[2,3,1,0]]}},
+{ name:"Sweeper 3", par:10, hint:"", rows:[
+  ".......","..b.#..",".G...#.","#.....B","..#..g#",".......",".....#."
+], lab:{"turns":[[3,3,2,0]]}},
+{ name:"Saw 1", par:6, hint:"", rows:[
+  "g.#..",".v.G.","..#..",".B...","..#.b"
 ]},
-{ name:"1-14", par:11, rows:[
-  "#.#...g",".#..v.B","#....v.","......#","...#...","G.....#","b.#.##.",
+{ name:"Saw 2", par:8, hint:"", rows:[
+  "gv##G.","......","..##..","..##..","......",".B##.b"
 ]},
-{ name:"1-15", par:11, rows:[
-  ".#...Bg","..#v...","......#","#..#h..","v......","...#.##","bG.#..#",
+{ name:"Saw 3", par:13, hint:"", rows:[
+  "g.#.#..","....vD.","..#.#G.","..#.#..",".B#.#..","..v..S.","..#.#.b"
 ]},
-{ name:"L-1", par:7, hint:"", rows:[
-  "......",".#....","..B...",".g.#b.","...G..","...#..",
-], lab:{ spikes:[[4,2,1],[4,4,0],[1,2,0]] }},
-{ name:"L-2", par:8, hint:"", rows:[
-  "...#b#",".B....","......","....G.",".g..#.",".#....",
-], lab:{ loops:[[0,1,4,3]] }},
-{ name:"L-3", par:5, hint:"", rows:[
-  "#.#...","...bB.","......","...Gg.","....#.","#.....",
-], lab:{ echoes:[[2,3,"m"]] }},
-{ name:"L-4", par:6, hint:"", rows:[
-  "#..#..","..#...",".b....","B.#..#","....#G","....g.",
-], lab:{ lasers:[[0,0,"d",3,2]] }},
-{ name:"L-5", par:7, hint:"", rows:[
-  "g#.B...","...#...",".......","..G..b.","..#....",".....##",".......",
-], lab:{ sweeps:[[2,4,2,0]] }},
-{ name:"L-6", par:6, hint:"", rows:[
-  ".....#","....#.","......","g.G..#","..#..#","..B.b.",
-], lab:{ chasers:[[3,5,3]] }},
-{ name:"L-7", par:7, hint:"", rows:[
-  "#.....",".....#","......",".#...#","..b..B","G..g..",
-], lab:{ blasts:[[5,3,1,3,1]] }},
-{ name:"L-8", par:8, hint:"", rows:[
-  "...#..","......","...g.B","....#.","...G.b","..#...",
-], lab:{ lasers:[[3,0,"d",4,2]], blocks:[[4,4]] }},
-{ name:"L-9", par:5, hint:"", rows:[
-  "#.#...","......","#..Bg.",".#....","..#...",".#.bG.",
-], lab:{ gates:[[3,4,"b"],[5,4,"b"]] }},
-{ name:"L-10", par:8, hint:"", rows:[
-  "...#..","...#..","...g.G","#B#b..","......","......",
-], lab:{ bombs:[[4,3,1]] }},
-{ name:"L-11", par:4, hint:"", rows:[
-  "..##..","#....B",".....g","...b..","...G..",".#....",
-], lab:{ lasers:[[0,1,"r",3,2]], trails:[[4,2]] }},
-{ name:"L-12", par:6, hint:"", rows:[
-  "......",".#..#.","....B.","#b....",".....g","..G#..",
-], lab:{ turns:[[4,1,1,3]] }},
-{ name:"L-13", par:6, hint:"", rows:[
-  ".D....","...S..","#.....","B.b#.#","..gDG#",".....#",
+{ name:"Loop 1", par:6, hint:"", rows:[
+  "g.#..","...G.","..#..",".B...","..#.b"
+], lab:{"loops":[[1,0,2,2]]}},
+{ name:"Loop 2", par:9, hint:"", rows:[
+  "g.....","..##G.","..##..","..##..",".B##..",".....b"
+], lab:{"loops":[[4,0,2,2]]}},
+{ name:"Loop 3", par:12, hint:"", rows:[
+  "g.h....","..#.#G.","..#.#..","..#.#..","..#.#..",".B#.#..","......b"
+], lab:{"loops":[[1,0,3,3]]}},
+{ name:"Slasher 1", par:6, hint:"", rows:[
+  "g.#..","...G.","..#..",".B...","..#.b"
+], lab:{"sweeps":[[1,0,1,0]]}},
+{ name:"Slasher 2", par:8, hint:"", rows:[
+  "g.##G.","......","..##..","..##..","......",".B##.b"
+], lab:{"sweeps":[[1,0,1,0]]}},
+{ name:"Slasher 3", par:10, hint:"", rows:[
+  "g.##..","..##..","....G.",".B....","..##..","..##.b"
+], lab:{"sweeps":[[0,2,1,2]]}},
+{ name:"Blast 1", par:6, hint:"", rows:[
+  "g.#..","...G.","..#..",".B...","..#.b"
+], lab:{"blasts":[[1,0,1,4,1]]}},
+{ name:"Blast 2", par:8, hint:"", rows:[
+  "g.##G.","......","..##..","..##..","......",".B##.b"
+], lab:{"blasts":[[1,0,1,4,1]]}},
+{ name:"Blast 3", par:10, hint:"", rows:[
+  "g.##..","..##..","....G.",".B....","..##..","..##.b"
+], lab:{"blasts":[[4,1,1,4,3]],"gates":[[3,3,"b"]]}},
+{ name:"Shift 1", par:6, hint:"", rows:[
+  "g.##..","1.##..","....G.",".B....","..##.<","..##.b"
 ]},
-{ name:"L-14", par:4, hint:"", rows:[
-  "#...G.","....bt","...#..","..#...","u.g...","..B...",
+{ name:"Shift 2", par:8, hint:"", rows:[
+  "g.##G.","......","..##..","..##..","..21..",".B##.b"
 ]},
-{ name:"L-15", par:6, hint:"", rows:[
-  "..#..#","..#G.V","..g<..","......",".....b",".#..B.",
+{ name:"Shift 3", par:8, hint:"", rows:[
+  "g.##..","..##..","1^..G.",".B....","..##..","..##.b"
 ]},
-{ name:"L-16", par:4, hint:"", rows:[
-  "......","...b#.","#.B...","#G....","gF.##F","...#..",
+{ name:"Spikes 1", par:4, hint:"", rows:[
+  "g.#..","...G.","..#..",".B...","..#.b"
+], lab:{"spikes":[[1,0,1]]}},
+{ name:"Spikes 2", par:6, hint:"", rows:[
+  "g.##G.","......","..##..","..##..","......",".B##.b"
+], lab:{"spikes":[[4,4,1],[1,0,1]]}},
+{ name:"Spikes 3", par:8, hint:"", rows:[
+  "g......","..#.#G.","..#.#..","..#.#..","..#.#..",".B#.#..","......b"
+], lab:{"spikes":[[2,6,1],[4,6,1]],"blasts":[[5,2,1,4,2]]}},
+{ name:"Laser 1", par:6, hint:"", rows:[
+  "g.#..","...G.","..#..",".B...","..#.b"
+], lab:{"lasers":[[0,1,"r",4,1]]}},
+{ name:"Laser 2", par:8, hint:"", rows:[
+  "g.##G.","......","..##..","..##..","......",".B##.b"
+], lab:{"lasers":[[5,0,"l",3,0]]}},
+{ name:"Laser 3", par:11, hint:"", rows:[
+  "......",".#....","..bG#.","#..#..","#.....","Bg...."
+], lab:{"lasers":[[5,5,"l",4,0],[3,0,"d",3,2]]}},
+{ name:"Crate 1", par:7, hint:"", rows:[
+  "....#","g..B.","...#.",".....","G..b."
+], lab:{"lasers":[[2,0,"d",3,1]],"blocks":[[2,3]]}},
+{ name:"Crate 2", par:13, hint:"", rows:[
+  "..#...","g...#.","......","..BG..",".....#","#....b"
+], lab:{"lasers":[[2,5,"u",2,0]],"blocks":[[3,2]]}},
+{ name:"Crate 3", par:15, hint:"", rows:[
+  "....gB.","..#....",".......","....#..",".......",".....#.",".Gb###."
+], lab:{"lasers":[[0,4,"r",3,0],[3,0,"d",3,0]],"blocks":[[1,5]]}},
+{ name:"Echo 1", par:4, hint:"", rows:[
+  "g.#..","...G.","..#..",".B...","..#.b"
+], lab:{"echoes":[[1,0,"m"]]}},
+{ name:"Echo 2", par:8, hint:"", rows:[
+  "g.##G.","......","..##..","..##..","......",".B##.b"
+], lab:{"echoes":[[4,1,"m"]]}},
+{ name:"Echo 3", par:16, hint:"", rows:[
+  "g...v..","..#.#G.","..#.#..","..#.#..","..#.#..",".B#.#..","......b"
+], lab:{"echoes":[[4,0,"g"],[5,0,"g"]]}},
+{ name:"Bomb 1", par:9, hint:"", rows:[
+  "......",".#....","....b#","B....#",".#.#.G",".g...."
+], lab:{"bombs":[[1,2,1]]}},
+{ name:"Bomb 2", par:12, hint:"", rows:[
+  ".....b","#.#..G","......","B.....","g.#...","....#."
+], lab:{"bombs":[[3,2,1],[4,3,1]]}},
+{ name:"Bomb 3", par:12, hint:"", rows:[
+  ".......","....#g.","##....#","......B","G.##...",".......",".b....."
+], lab:{"bombs":[[4,4,1],[1,4,1]]}},
+{ name:"Trail 1", par:6, hint:"", rows:[
+  ".#...","g...B","..#..","G...b","....."
+], lab:{"lasers":[[0,0,"d",2,0]],"trails":[[3,1]]}},
+{ name:"Trail 2", par:9, hint:"", rows:[
+  ".B#...","..g...","....b.",".#...G","#....#","......"
+], lab:{"lasers":[[0,1,"r",3,0]],"trails":[[5,2]]}},
+{ name:"Trail 3", par:12, hint:"", rows:[
+  "......",".B....",".#g...",".##b..",".#..G.","......"
+], lab:{"lasers":[[0,0,"d",3,1]],"trails":[[0,2]]}},
+{ name:"Freeze 1", par:6, hint:"", rows:[
+  "g.##..","F.##..","....G.",".B....","..##.<","..##.b"
 ]},
-{ name:"L-17", par:6, hint:"", rows:[
-  "..#..#","..#G..","..g1..","......",".....b",".#..B.",
+{ name:"Freeze 2", par:6, hint:"", rows:[
+  "gF##G.","......","..##..","..##..","......",".B##.b"
 ]},
+{ name:"Freeze 3", par:13, hint:"", rows:[
+  "g.#.#..","...F...","..#.#G.","..#.#..",".B#.#..","...F...","..#.#.b"
+], lab:{"gates":[[3,1,"g"]]}},
+{ name:"Chaser 1", par:8, hint:"", rows:[
+  "g.#..","...G.","..#..",".B...","..#.b"
+], lab:{"chasers":[[2,3,3]]}},
+{ name:"Chaser 2", par:10, hint:"", rows:[
+  "g.##G.","......","..##..","..##..","......",".B##.b"
+], lab:{"chasers":[[4,1,3]]}},
+{ name:"Chaser 3", par:10, hint:"", rows:[
+  "g.##G.","....>.","..##..","..##..","......",".B##.b"
+], lab:{"chasers":[[1,4,3]]}},
 ];
 
-// World 1 (15 levels): plain corridors 1-1..1-6, then saw blades from 1-7. Every level can be won by moving both balls
+// World 1: 19 obstacle/element types, 3 levels each (57 levels), easy to hard inside each type. Every level can be won by moving both balls
 // toward their goals the whole way (no stepping away, no dead ends); saw blades are the only way to fail (die, restart).
 // Worlds 2+ are removed for now (later worlds: teleporters, saw blades, shift tiles).
 const LEVELS_DATA_3 = [];
@@ -746,7 +822,7 @@ function labTurnCells(tn, idx) {
   for (let k = 1; k <= tn.len; k++) out.push({ x: tn.x + d[0] * k, y: tn.y + d[1] * k });
   return out;
 }
-const trailCells = s => (s.tr || []).flatMap(t => t.cells).concat(cur.lab.turns.flatMap((tn, i) => labTurnCells(tn, s.ts[i])));
+const trailCells = s => (s.tr || []).flatMap(t => t.cells).concat(cur.lab.turns.flatMap((tn, i) => labTurnCells(tn, s.ts[i]).concat([{ x: tn.x, y: tn.y }]))).concat(cur.lab.sweeps.map(sw => ({ x: sw.x, y: sw.y })), cur.lab.lasers.map(l => ({ x: l.x, y: l.y })), cur.lab.blasts.map(b => ({ x: b.x, y: b.y })));   // hubs of sweepers/slashers, laser turrets and blast centres are solid: nobody stands on or walks through them
 const hasBlkS = (s, x, y) => !!(s && ((s.blocks && hasBlk(s.blocks, x, y)) || (s.tr && hasBlk(trailCells(s), x, y))));
 const labFree = (x, y, bl) => labOpenIn(cur, x, y) && !hasBlk(bl, x, y);
 function labLaserCells(l, bl) {
@@ -834,10 +910,11 @@ function xStep(s, oG, oB, g, b, dx, dy) {
   n.tr.forEach((tt, i) => {
     if (tt.w) {
       tt.n++;
-      if (tt.n <= 3) tt.cells.push(tt.w === 'g' ? { x: oG.x, y: oG.y } : { x: oB.x, y: oB.y });
+      // both balls wall off every tile they leave (never under a ball that stayed put)
+      if (tt.n <= 3) for (const o of [oG, oB]) if (!eq(o, g) && !eq(o, b) && !has(tt.cells, o)) tt.cells.push({ x: o.x, y: o.y });
       if (tt.n >= 6) { tt.w = null; tt.n = 0; tt.cells = []; }
     }
-    if (!tt.w) { const tl = L.trails[i]; if (eq(tl, g)) { tt.w = 'g'; tt.n = 0; } else if (eq(tl, b)) { tt.w = 'b'; tt.n = 0; } }
+    if (!tt.w) { const tl = L.trails[i]; if (eq(tl, g) || eq(tl, b)) { tt.w = 'x'; tt.n = 0; } }
   });
   n.bombs.forEach((bm, i) => {
     const B = L.bombs[i];
@@ -1258,7 +1335,7 @@ let stars = {};      // mirrors starsByWorld[currentWorld]
 function activeLevels() { return currentWorld === 4 ? LEVELS_DATA_4 : currentWorld === 3 ? LEVELS_DATA_3 : LEVELS_DATA; }
 
 const SAVE_KEY = 'mirrorMazeLabSave_v1';
-const LEVEL_SET = 11;   // bump when levels are redesigned so old stars/unlocks are not applied to new levels
+const LEVEL_SET = 15;   // bump when levels are redesigned so old stars/unlocks are not applied to new levels
 const UNLOCK_ALL = true;   // testing: every level open from the start. Set to false to restore normal progression.
 function applyUnlockAll() { if (UNLOCK_ALL) unlocked = activeLevels().length; }
 let seenIntros = {};
@@ -1389,6 +1466,7 @@ function updateUndoBtn() { document.getElementById('undoBtn').disabled = !undoSt
 function pushUndo(s) { undoStack.push(s); if (undoStack.length > 300) undoStack.shift(); updateUndoBtn(); }
 function undoMove() {
   if (!cur || won || introOpen || !undoStack.length) return;
+  TK.undos++;
   const s = undoStack.pop();
   green = { ...s.green }; blue = { ...s.blue };
   mirrorMode = s.mirror; updateModeBadge(false);
@@ -1413,7 +1491,22 @@ function clearHint() {
   document.getElementById('levelHint').textContent = cur ? (cur.hint || '') : '';
 }
 
+const TK = { undos: 0, hints: 0, retries: 0, deaths: 0, t0: 0, idx: -1 };
+function tkLog() { try { return JSON.parse(localStorage.getItem('mm_test_log') || '{}'); } catch (e) { return {}; } }
+function tkWin() {
+  const L = tkLog(), n = LEVELS_DATA[curIdx].name, e = L[n] || { plays: 0 };
+  const r = { moves: moves, par: LEVELS_DATA[curIdx].par, undos: TK.undos, hints: TK.hints, retries: TK.retries, deaths: TK.deaths, secs: Math.round((Date.now() - TK.t0) / 1000) };
+  e.plays++; e.last = r; if (!e.first) e.first = r; L[n] = e;
+  try { localStorage.setItem('mm_test_log', JSON.stringify(L)); } catch (e2) {}
+}
+function tkReport() {
+  const L = tkLog();
+  const lines = ['level | first try: moves/par undos hints retries deaths secs'];
+  for (const lv of LEVELS_DATA) { const e = L[lv.name]; if (e) { const f = e.first; lines.push(lv.name + ' | ' + f.moves + '/' + f.par + ' ' + f.undos + ' ' + (f.hints || 0) + ' ' + f.retries + ' ' + f.deaths + ' ' + f.secs + 's'); } }
+  return lines.join('\n');
+}
 function loadLevel(idx) {
+  if (TK.idx !== idx) { TK.undos = 0; TK.hints = 0; TK.retries = 0; TK.deaths = 0; TK.t0 = Date.now(); TK.idx = idx; }
   curIdx = idx;
   curLocked = true;   // a swipe only happens when both balls can move; bumping a wall does nothing and costs no move
   spawnT0 = Date.now();
@@ -1441,7 +1534,7 @@ function loadLevel(idx) {
   mirrorMode = 0;
   updateModeBadge(false);
   document.getElementById('levelHint').textContent = cur.hint;
-  document.getElementById('levelLabel').textContent = cur.name;
+  document.getElementById('levelLabel').innerHTML = '<span style="display:block;font-size:9px;opacity:.75;letter-spacing:1.6px;line-height:1.1">LEVEL ' + (idx + 1) + ' / ' + activeLevels().length + '</span><span style="display:block;line-height:1.15">' + cur.name + '</span>';
   document.getElementById('moveLabel').textContent = '0 moves';
   document.getElementById('winPanel').classList.add('hidden');
   document.getElementById('completePanel').classList.add('hidden');
@@ -1742,6 +1835,7 @@ function showHint() {
   if (!cur || won || introOpen) return;
   const label = document.getElementById('levelHint');
   if (dead) { label.textContent = 'Tap to retry first.'; return; }
+  TK.hints++;
   const h = hintSolve();
   if (!h) {
     hintShow = null;
@@ -1795,6 +1889,7 @@ function endGuided(markAll) {
 document.getElementById('guidedSkip').addEventListener('click', () => { sndClick(); endGuided(true); });
 
 function triggerDeath() {
+  TK.deaths++;
   dead = true;
   shake = 16;
   sndDeath();
@@ -1849,7 +1944,7 @@ function playPerfectFx() {
 function checkWin() {
   if (green.x===cur.greenGoal.x && green.y===cur.greenGoal.y &&
       blue.x===cur.blueGoal.x && blue.y===cur.blueGoal.y) {
-    won = true;
+    won = true; try { tkWin(); } catch (e) {}
     sndWin();
     vib([20,20,20,20,80]);
     burstParticles(cur.greenGoal.x, cur.greenGoal.y, '#b6ff3d');
@@ -3126,7 +3221,7 @@ Object.assign(INTRO_SCENES, {
     if (n < 2 || n >= 7) LS.at(c, G.at(1, 1), q => pcTrailPad(q, n === 1, t));
     if (n >= 2 && n < 7) walls.forEach(w => LS.at(c, G.at(w[0], w[1]), q => pcTrailWall(q, 6 - nn)));
     LS.ball(c, G, LS.keys(cells, t0, dt), t);
-    LS.label(c, n < 1 ? 'step on the red tile' : n < 5 ? 'it walls off every tile you leave' : n < 7 ? 'walls last 3 more moves...' : 'all gone - the tile works again', n >= 7 ? TC.mint : TC.red);
+    LS.label(c, n < 1 ? 'either ball steps on the red tile' : n < 5 ? 'BOTH balls wall off every tile they leave' : n < 7 ? 'walls last 3 more moves - they also stop lasers' : 'all gone - the tile works again', n >= 7 ? TC.mint : TC.red);
     LS.moves(c, n); LS.fingers(c, t, cells, t0, dt);
   }},
   xturn: { L: 6.8, draw(c, t) {
@@ -3262,9 +3357,41 @@ document.querySelectorAll('.ctrlOpt').forEach(btn => {
 });
 applyControlScheme();
 
-function restartLevel() { loadLevel(curIdx); }
+function restartLevel() { TK.retries++; const k=TK.undos,h=TK.hints,r=TK.retries,d=TK.deaths,t=TK.t0,mv=TK.moves; loadLevel(curIdx); TK.undos=k;TK.hints=h;TK.retries=r;TK.deaths=d;TK.t0=t; }
 
 /* ---------- Screens ---------- */
+async function tkCopyText(t) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return true; } } catch (e) {}
+  try {
+    const Cb = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Clipboard;
+    if (Cb) { await Cb.write({ string: t }); return true; }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+    const ok = document.execCommand('copy'); document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) {}
+  return false;
+}
+async function tkShareText(t) {
+  try {
+    const Sh = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+    if (Sh) { await Sh.share({ title: 'Mirror Maze test report', text: t, dialogTitle: 'Share test report' }); return true; }
+  } catch (e) { return true; }   // share sheet was opened then dismissed
+  try { if (navigator.share) { await navigator.share({ title: 'Mirror Maze test report', text: t }); return true; } } catch (e) { return true; }
+  return false;
+}
+document.addEventListener('click', async ev => {
+  if (!(ev.target && ev.target.id === 'tkBtn')) return;
+  const btn = ev.target, t = tkReport();
+  const copied = await tkCopyText(t);
+  btn.textContent = copied ? 'Copied!' : 'Copy failed';
+  const shared = await tkShareText(t);
+  if (!copied && !shared) { try { prompt('Copy:', t); } catch (e) {} }
+  setTimeout(() => { btn.textContent = 'Copy / share test report'; }, 1500);
+});
 function showScreen(id) {
   ['titleScreen','selectScreen','gameScreen'].forEach(s => {
     document.getElementById(s).classList.toggle('hidden', s !== id);
